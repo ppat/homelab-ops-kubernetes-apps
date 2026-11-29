@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.37](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-kubernetes-extra-v0.0.36...infra-kubernetes-extra-v0.0.37) (2026-11-29)
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **infra-kubernetes-extra:** update intel-device-plugins-gpu (0.37.1 -&gt; 0.37.2) ([#4699](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4699)) ([cc56c86](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/cc56c86f805265b74d87fd5459e5adca8f736dcd))
+* **infra-kubernetes-extra:** update intel-device-plugins-operator (0.37.1 -&gt; 0.37.2) ([#4700](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4700)) ([9de080e](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/9de080efd722380b779ce210f98cabaf9c8cdff6))
+
 ## [0.0.36](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-kubernetes-extra-v0.0.35...infra-kubernetes-extra-v0.0.36) (2026-11-15)
 
 
