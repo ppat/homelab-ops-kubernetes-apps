@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-bitwarden-v0.2.1...apps-bitwarden-v0.2.2) (2026-12-01)
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **apps-bitwarden:** update self-host (2.5.4 -&gt; 2.5.5) ([#4692](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4692)) ([e84c1c3](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/e84c1c3e053687065a87bfe5a4e5364f2208c4f9))
+* **apps-bitwarden:** update self-host (2.5.5 -&gt; 2.5.6) ([#4698](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4698)) ([63b4e4d](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/63b4e4dcd99f05fd182415be19a5d9961cd8bab2))
+
 ## [0.2.1](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-bitwarden-v0.2.0...apps-bitwarden-v0.2.1) (2026-11-22)
 
 
