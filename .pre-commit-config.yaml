@@ -39,7 +39,7 @@ repos:
   - id: yamllint
     args: [--strict]
 - repo: https://github.com/DavidAnson/markdownlint-cli2
-  rev: v0.24.1
+  rev: v0.24.2
   hooks:
   - id: markdownlint-cli2
     args: ["--fix", "--config", ".markdownlint-cli2.yaml"]
@@ -60,7 +60,7 @@ repos:
     - 'commitlint-plugin-function-rules@5.0.1'
     args: ['--verbose']
 - repo: https://github.com/ppat/validate-kubernetes-manifests
-  rev: v0.1.13
+  rev: v0.1.14
   hooks:
   - id: validate-k8s
     args:
