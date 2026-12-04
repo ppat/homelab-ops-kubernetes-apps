@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.6.12](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-observability-extra-v0.6.11...infra-observability-extra-v0.6.12) (2026-12-04)
+
+
+### ✨ Features
+
+* **infra-observability-extra:** update docker.io/library/busybox (1.37.0 -&gt; 1.38.0) ([#4605](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4605)) ([1a9c4ac](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/1a9c4ac425b692222f4794c5dab4bc08b7f8a8cc))
+* **infra-observability-extra:** update prometheus-blackbox-exporter (11.21.3 -&gt; 11.22.0) ([#4704](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4704)) ([1ef68af](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/1ef68aff982b4cfd657d9cca1da2af3eee7b0c02))
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **infra-observability-extra:** update digest docker.io/ppatlabs/health-canary (46ed080 -&gt; c3ad519) ([#4697](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4697)) ([d2f495b](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/d2f495bf7a402ed1004c3a3ae55e372853ed8858))
+* **infra-observability-extra:** update prometheus-blackbox-exporter (11.22.0 -&gt; 11.22.1) ([#4706](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4706)) ([28dd5a4](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/28dd5a40f83c9699626c07c868a4c6c10ac60ea8))
+* **infra-observability-extra:** update prometheus-smartctl-exporter (0.19.2 -&gt; 0.19.3) ([#4702](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4702)) ([bb7859f](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/bb7859f65d3a91330921ef33dcbe1c010e07e226))
+
 ## [0.6.11](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-observability-extra-v0.6.10...infra-observability-extra-v0.6.11) (2026-11-19)
 
 
