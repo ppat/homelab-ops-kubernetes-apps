@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.36.7](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-observability-core-v0.36.6...infra-observability-core-v0.36.7) (2026-12-06)
+
+
+### ✨ Features
+
+* **infra-observability-core:** update loki (21.4.3 -&gt; 21.5.0) ([#4709](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4709)) ([510d86e](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/510d86e0eee467583d02d632ffb82cf809c169da))
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **infra-observability-core:** update loki (21.5.0 -&gt; 21.5.1) ([#4710](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4710)) ([712c076](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/712c076af0e51b3859bacb9dffc49103097ef3d9))
+
 ## [0.36.6](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-observability-core-v0.36.5...infra-observability-core-v0.36.6) (2026-11-29)
 
 
