@@ -39,7 +39,7 @@ spec:
           restartPolicy: Never
           containers:
           - name: s3-canary
-            image: docker.io/ppatlabs/health-canary:0.1.0@sha256:c3ad519c57e1e9a1b09ee8b01f54f43758ed84b53e64bb7a8277285b0e68ac80
+            image: docker.io/ppatlabs/health-canary:0.1.0@sha256:e04946f426c98c0c8c93ab0a949198de2bfcd33fe57a7f901377ddc73211ff48
             imagePullPolicy: IfNotPresent
             command: [/bin/bash, /scripts/s3-canary.sh]
             envFrom:
