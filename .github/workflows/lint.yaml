@@ -109,7 +109,7 @@ jobs:
     # what the commit-messages job above resolves, so this check and the gate it predicts
     # run the same commitlint.
     - name: Setup repository and tools
-      uses: ppat/homelab-ops-actions/actions/setup-repository-tools@dabb7c51177ba40ea15235f18d0c1f2dee4b0c9f # v3.1.0
+      uses: ppat/homelab-ops-actions/actions/setup-repository-tools@9960676275837c1f9bd4a0035f40e8f4e8bb67f0 # v3.3.0
       with:
         current_fetch_depth: 1
         current_git_ref: ${{ github.head_ref || github.ref }}
