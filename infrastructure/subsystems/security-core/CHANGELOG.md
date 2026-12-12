@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-security-core-v0.3.1...infra-security-core-v0.3.2) (2026-12-12)
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **infra-storage-core:** update docker.io/alpine/k8s (1.37.2 -&gt; 1.37.3) ([#4707](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4707)) ([809abb4](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/809abb49da6e7a238718e6fc680cf6db43fe958d))
+
 ## [0.3.1](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-security-core-v0.3.0...infra-security-core-v0.3.1) (2026-11-19)
 
 
