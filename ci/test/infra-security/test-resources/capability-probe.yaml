@@ -22,7 +22,7 @@ spec:
       automountServiceAccountToken: false
       containers:
       - name: probe
-        image: docker.io/alpine/openssl:3.5.10@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
+        image: docker.io/alpine/openssl:3.5.10@sha256:afe561a06b4a0d097411caaa70f588f0c0c10a467b838683e650a5279e786c78
         env:
         - name: EXPECT_SANS
           value: ($live.sans)
