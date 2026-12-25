@@ -26,7 +26,7 @@ spec:
         fsGroup: 1000
       containers:
       - name: mcp-grafana
-        image: docker.io/grafana/mcp-grafana:2.3.0@sha256:c27248b5919d09d64ea273ca1b128b32902c6796f6e2dfcd11849d4f1363f9ed
+        image: docker.io/grafana/mcp-grafana:2.10.0@sha256:9386f8f1779b6bdbe25e50b54754348bbea39f1e37894f4e1601c18e2cef983d
         imagePullPolicy: IfNotPresent
         args:
         - -t
