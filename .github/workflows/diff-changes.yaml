@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   detect-changes:
-    uses: ppat/github-workflows/.github/workflows/detect-changed-files.yaml@71abc9fe3a7e32b786d2ce540e51d1ef0af749fb # v10.0.0
+    uses: ppat/github-workflows/.github/workflows/detect-changed-files.yaml@dce4e065f56cd10cf006748165b3734fd7e2016c # v11.0.0
     with:
       # yamllint disable-line rule:indentation
       files: |
