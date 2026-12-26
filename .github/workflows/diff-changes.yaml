@@ -104,7 +104,7 @@ jobs:
     steps:
     - name: Flux Diff
       id: flux-diff
-      uses: ppat/homelab-ops-actions/actions/flux-diff@dabb7c51177ba40ea15235f18d0c1f2dee4b0c9f # v3.1.0
+      uses: ppat/homelab-ops-actions/actions/flux-diff@47ab12715ba5b3fc307c280a735ec80e2f2aae20 # v3.4.1
       with:
         log_level: DEBUG
         # One run renders the whole graph, so `all` reports Kustomization and Helm output
@@ -117,7 +117,7 @@ jobs:
         token: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Comment on PR w/ diff
-      uses: ppat/homelab-ops-actions/actions/comment-on-pr@dabb7c51177ba40ea15235f18d0c1f2dee4b0c9f # v3.1.0
+      uses: ppat/homelab-ops-actions/actions/comment-on-pr@47ab12715ba5b3fc307c280a735ec80e2f2aae20 # v3.4.1
       if: ${{ steps.flux-diff.outputs.diff != '' }}
       continue-on-error: true
       with:
