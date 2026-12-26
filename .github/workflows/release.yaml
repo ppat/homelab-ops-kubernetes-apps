@@ -19,7 +19,7 @@ permissions: {}
 
 jobs:
   release:
-    uses: ppat/github-workflows/.github/workflows/release-please.yaml@71abc9fe3a7e32b786d2ce540e51d1ef0af749fb # v10.0.0
+    uses: ppat/github-workflows/.github/workflows/release-please.yaml@dce4e065f56cd10cf006748165b3734fd7e2016c # v11.0.0
     with:
       dry_run: ${{ github.event_name == 'pull_request' }}
     secrets:
