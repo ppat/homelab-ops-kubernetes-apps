@@ -771,19 +771,39 @@ async function runSelfTest(lintHeader, rootDefaults, rules, configs, builtins) {
     if (got !== want) fail(`SELF-TEST: breaking-marker template rendered ${JSON.stringify(got)}, expected '${want}' -- every marker verdict below is vacuous`);
     else caught++;
   }
-  // (ii) injection through it -- remove the strip rule and the same cell must
-  //      render an internal-scope '!' header that commitlint rejects.
-  const actionsOcc = { manager: 'github-actions', datasource: 'github-tags', depName: 'actions/checkout', packageFile: '.github/workflows/lint.yaml' };
-  const stripped = resolveCell(rootDefaults, rules, actionsOcc, 'major');
-  if (!stripped.header || !(await lintHeader(stripped.header)).valid) {
-    fail(`SELF-TEST: a .github/workflows major does not resolve to an acceptable header: ${stripped.header}`);
-  } else caught++;
-  const unstripped = rules.filter((e) => !(e.src.includes('override-breaking-changes') && e.rule.commitMessagePrefix === ''));
-  const marked = resolveCell(rootDefaults, unstripped, actionsOcc, 'major');
-  if (!marked.header) fail('SELF-TEST: unstripped .github/workflows major resolved to no emission -- resolver defect');
-  else if ((await lintHeader(marked.header)).valid) {
-    fail(`SELF-TEST: the breaking marker on an internal surface was NOT caught: ${marked.header}`);
-  } else { caught++; note(`self-test: dropping the internal-surface marker strip rendered '${marked.header}' and was caught`); }
+  // (ii) injection through it -- remove the strip rule and every occupied cell
+  //      it changes must render an internal-scope '!' header that commitlint
+  //      rejects. The cells are derived, not named: which ones the strip carries
+  //      moves with the preset (the github-actions and pre-commit managers render
+  //      their own unmarked prefix there, so for them the strip changes nothing),
+  //      and a hard-coded probe goes blind the day the preset takes its cell over.
+  const stripSrcs = new Set(rules
+    .filter((e) => e.src.includes('override-breaking-changes') && e.rule.commitMessagePrefix === '')
+    .map((e) => e.src));
+  const unstripped = rules.filter((e) => !stripSrcs.has(e.src));
+  let loadBearing = 0;
+  let strippedOk = 0;
+  let example = null;
+  for (const o of occ) {
+    const stripped = resolveCell(rootDefaults, rules, o, 'major');
+    if (!stripped.header || !stripped.applied.some((s) => stripSrcs.has(s))) continue;
+    if (!(await lintHeader(stripped.header)).valid) {
+      fail(`SELF-TEST: a stripped internal-surface major does not resolve to an acceptable header: ${stripped.header}`);
+    } else strippedOk++;
+    const marked = resolveCell(rootDefaults, unstripped, o, 'major');
+    if (!marked.header) { fail(`SELF-TEST: unstripped ${o.manager}:${o.depName}@${o.packageFile} major resolved to no emission -- resolver defect`); continue; }
+    if (marked.header === stripped.header) continue;
+    loadBearing++;
+    if ((await lintHeader(marked.header)).valid) {
+      fail(`SELF-TEST: the breaking marker on an internal surface was NOT caught: ${marked.header}`);
+    } else example ??= marked.header;
+  }
+  if (strippedOk > 0) caught++;
+  if (loadBearing === 0) {
+    fail('SELF-TEST: removing the internal-surface marker strip changes no occupied cell -- either the ' +
+         'resolver stopped applying it or nothing on those paths is marked any more; re-derive whether ' +
+         'the strip rule in override-breaking-changes.json is still needed');
+  } else if (example) { caught++; note(`self-test: dropping the internal-surface marker strip surfaced '!' on ${loadBearing} cell(s), e.g. '${example}', and every one was caught`); }
 
   // unscoped-module pair (see 6c). Mutation: empty every path-derived scope, so a
   // module-path major renders through the preset's GUARDED marker template as
