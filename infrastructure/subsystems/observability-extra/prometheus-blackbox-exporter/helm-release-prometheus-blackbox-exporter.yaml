@@ -14,7 +14,7 @@ spec:
         kind: HelmRepository
         name: prometheus-community-repository
         namespace: flux-system
-      version: 11.22.1
+      version: 11.25.0
   install:
     createNamespace: false
     remediation:
