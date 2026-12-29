@@ -154,7 +154,7 @@ spec:
       # chown only - chmod would need CAP_FOWNER on every restart after the first, once
       # the directory is no longer root-owned.
       - name: init-storage
-        image: docker.io/library/busybox@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+        image: docker.io/library/busybox@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
         command:
         - /bin/sh
         - -c
