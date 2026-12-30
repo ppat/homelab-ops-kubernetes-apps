@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.5.0](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-clusterops-core-v0.4.9...infra-clusterops-core-v0.5.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **infra-clusterops-core:** update fluxcd/flux2 (v2.9.6 -> v2.10.1) ([#4684](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4684))
+
+### ✨ Features
+
+* **infra-clusterops-core:** update fluxcd/flux2 (v2.9.6 -&gt; v2.10.1) ([#4684](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4684)) ([4ec6e0a](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/4ec6e0aa80ef735c3bd8fbe2f159c65541337743))
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **infra-clusterops-core:** update fluxcd/flux2 (v2.10.1 -&gt; v2.10.2) ([#4815](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4815)) ([89104a6](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/89104a68a20b19622176f143761a9252221d6ab3))
+
 ## [0.4.9](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-clusterops-core-v0.4.8...infra-clusterops-core-v0.4.9) (2026-11-24)
 
 
