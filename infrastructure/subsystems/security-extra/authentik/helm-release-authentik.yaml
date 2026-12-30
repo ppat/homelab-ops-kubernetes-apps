@@ -14,7 +14,7 @@ spec:
         kind: HelmRepository
         name: authentik-repository
         namespace: flux-system
-      version: 2026.8.5
+      version: 2026.11.0
   install:
     createNamespace: false
     remediation:
@@ -38,6 +38,10 @@ spec:
       - name: AUTHENTIK_COOKIE_DOMAIN
         # Have this line up with authentik-signing-cert's dnsNames
         value: ${dns_zone}
+      # authentik refuses to start while its Base URL system setting is empty, and seeds that
+      # setting from this variable. Keep it in step with the server ingress host below.
+      - name: AUTHENTIK_WEB__BASE_URL
+        value: https://auth.${domain_name}
       - name: AUTHENTIK_DISABLE_UPDATE_CHECK
         value: "true"
       - name: AUTHENTIK_ERROR_REPORTING__ENABLED
