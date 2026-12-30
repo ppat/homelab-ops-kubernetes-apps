@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.3](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-ai-v0.13.2...apps-ai-v0.13.3) (2026-12-30)
+
+
+### ✨ Features
+
+* **apps-ai:** update docker.io/grafana/mcp-grafana (2.3.0 -&gt; 2.10.0) ([#4713](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4713)) ([c2a3df9](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/c2a3df90dfece614bbac8b48e10c73eecbb88e5d))
+* **apps-home-automation:** update ghcr.io/coder/code-server (4.145.2 -&gt; 4.151.0) ([#4822](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4822)) ([21a4903](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/21a490343fe639288d58506fcf216fbfdcc1aafd))
+
 ## [0.13.2](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-ai-v0.13.1...apps-ai-v0.13.2) (2026-11-17)
 
 
