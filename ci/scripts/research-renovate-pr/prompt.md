@@ -2,8 +2,8 @@ You are running non-interactively in CI on a Renovate pull request. Nobody will 
 questions.
 
 `.research/pr-body.md` is the pull request's description and `.research/pr.diff` is its diff
-under `infrastructure/`. For every Helm chart or container image in the diff whose version
-moved by a major or minor step, run the research-version-changes skill, and no other skill.
+under `infrastructure/` and `apps/`. For every Helm chart or container image in the diff whose
+version moved by a major or minor step, run the research-version-changes skill, and no other skill.
 
 - FROM and TO are the versions the diff removes and adds.
 - Find the deployable from the manifests: a HelmRelease's chart source (its HelmRepository URL

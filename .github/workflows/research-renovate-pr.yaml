@@ -3,8 +3,9 @@
 name: research-renovate-pr
 
 # Runs the research-version-changes skill on a Renovate pull request that makes a major or minor
-# bump under infrastructure/, and posts its report as one comment. Once per pull request: a later
-# push finds the comment and stops. Design notes are in ci/scripts/research-renovate-pr/README.md.
+# bump under infrastructure/ or apps/, and posts its report as one comment. Once per pull request:
+# a later push finds the comment and stops. Design notes are in
+# ci/scripts/research-renovate-pr/README.md.
 #
 # Two modes:
 #   renovate  the pull request is the Renovate bump. Never blocks automerge: Renovate waits for every
@@ -19,6 +20,7 @@ on:
     types: [opened, synchronize, reopened]
     paths:
     - 'infrastructure/**'
+    - 'apps/**'
     - '.github/workflows/research-renovate-pr.yaml'
     - 'ci/scripts/research-renovate-pr/**'
     - '.claude/skills/research-version-changes/**'
@@ -146,16 +148,16 @@ jobs:
         set -euo pipefail
         mkdir -p .research
         if [[ ${MODE} == test ]]; then
-          # The fixture's bump, with infrastructure/ as it was at its TO, and this pull request's
-          # workflow, prompt, settings and skill.
+          # The fixture's bump, with infrastructure/ and apps/ as they were at its TO, and this pull
+          # request's workflow, prompt, settings and skill.
           to=$(gh pr view "${FIXTURE_PR}" --json mergeCommit --jq .mergeCommit.oid)
           git fetch --quiet --depth=2 origin "${to}"
-          git checkout --quiet "${to}" -- infrastructure/
-          git diff "${to}^" "${to}" -- infrastructure/ > .research/pr.diff
+          git checkout --quiet "${to}" -- infrastructure/ apps/
+          git diff "${to}^" "${to}" -- infrastructure/ apps/ > .research/pr.diff
           gh pr view "${FIXTURE_PR}" --json body --jq .body > .research/pr-body.md
         else
           git fetch --quiet --depth=1 origin "${BASE_SHA}"
-          git diff "${BASE_SHA}" HEAD -- infrastructure/ > .research/pr.diff
+          git diff "${BASE_SHA}" HEAD -- infrastructure/ apps/ > .research/pr.diff
           printf '%s\n' "${PR_BODY}" > .research/pr-body.md
         fi
         # --settings, because print mode ignores the allow rules of an untrusted workspace's own
