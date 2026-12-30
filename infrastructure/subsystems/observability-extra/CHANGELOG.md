@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.7.0](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-observability-extra-v0.6.12...infra-observability-extra-v0.7.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **infra-observability-extra:** update prometheus-blackbox-exporter (12.0.0 -> 13.0.1) ([#4832](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4832))
+* **infra-observability-extra:** update prometheus-blackbox-exporter (11.22.1 -> 12.0.0) ([#4775](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4775))
+
+### ✨ Features
+
+* **infra-observability-extra:** update docker.io/balabit/syslog-ng (4.12.0 -&gt; 4.13.0) ([#4747](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4747)) ([21ff502](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/21ff5026e627d0e7bbf54cb4ee22bd7d162f5a78))
+* **infra-observability-extra:** update ghcr.io/unpoller/unpoller (v5.9.5 -&gt; v5.15.1) ([#4826](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4826)) ([514c42c](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/514c42caa698ee08ab03fab61baab7f13e33c856))
+* **infra-observability-extra:** update prometheus-blackbox-exporter (11.22.1 -&gt; 11.26.2) ([#4719](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4719)) ([bcb2810](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/bcb281038bd79ed2ccead396048b111bcefa0e29))
+* **infra-observability-extra:** update prometheus-blackbox-exporter (11.22.1 -&gt; 12.0.0) ([#4775](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4775)) ([c9153a9](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/c9153a9a79134eed2f687685198948759e7762af))
+* **infra-observability-extra:** update prometheus-blackbox-exporter (12.0.0 -&gt; 12.1.1) ([#4827](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4827)) ([191d4cf](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/191d4cf87e6214a71d2a1dec5a6600e192589453))
+* **infra-observability-extra:** update prometheus-blackbox-exporter (12.0.0 -&gt; 13.0.1) ([#4832](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4832)) ([c87b39e](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/c87b39eaf6c2769042d6db34bf07e8cf1d171050))
+* **infra-observability-extra:** update prometheus-smartctl-exporter (0.19.3 -&gt; 0.20.1) ([#4741](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4741)) ([2d4fc24](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/2d4fc24978564379a63e807336456c2eb36d4e1d))
+* **infra-observability-extra:** update prometheus-snmp-exporter (9.21.1 -&gt; 9.22.0) ([#4770](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4770)) ([00fcc5e](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/00fcc5ed4dc944afa587c974784c281fbd90429d))
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **infra-observability-extra:** update digest docker.io/ppatlabs/health-canary (c3ad519 -&gt; 0d555b4) ([#4742](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4742)) ([81fdb76](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/81fdb763cf9ba2b1268fe695f47a3ae806c0f380))
+* **infra-observability-extra:** update docker.io/balabit/syslog-ng (4.13.0 -&gt; 4.13.1) ([#4792](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4792)) ([0d9e0ed](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/0d9e0edcee8c4cfe5507330f18ef80b9d8888677))
+* **infra-observability-extra:** update prometheus-snmp-exporter (9.22.0 -&gt; 9.22.1) ([#4793](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4793)) ([4135e20](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/4135e20d3c9c84359a6ead72629cc94a61d0c693))
+
 ## [0.6.12](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-observability-extra-v0.6.11...infra-observability-extra-v0.6.12) (2026-12-04)
 
 
