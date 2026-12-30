@@ -30,8 +30,8 @@ Coverage says so.
   that can fail is `continue-on-error`, so a failure leaves a green job, no comment, and a retry
   on the next push.
 - **A run is finished only when it says so.** The model ends by writing `.research/comment.md` or
-  `.research/no-report.md`. A session that ends with neither is resumed with
-  [`resume.md`](resume.md), up to three attempts within one time budget. Sessions do end early
+  `.research/no-report.md`. A session that ends with neither is retried in a fresh session with
+  [`retry.md`](retry.md) appended to the prompt, up to three attempts within one time budget. Sessions do end early
   without an error: a model behind a non-Anthropic gateway can emit a tool call as plain text,
   and Claude Code takes that as the final answer.
 - **A change to it is tested before it lands.** A pull request that changes the workflow, this
@@ -52,11 +52,12 @@ It may run any shell command. The assets at stake are the endpoint credential in
 | Asset | Guard |
 | --- | --- |
 | Endpoint credential, read directly | `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1`: Bash gets no credential in its environment and runs in its own PID namespace, so the parent's `/proc/<pid>/environ` is out of reach. `Read(//proc/**)` covers the Read tool, which runs outside the sandbox. The credential goes to the `claude` process only, never `GITHUB_ENV` or a file |
-| Endpoint credential, through code that runs later with it | Sandbox write denies on what a later `claude` start (a resumed session) or a later step executes: git config and shell profiles in the home directory, the workspace's `.claude/`, the runner's `_temp` (where the generated settings live) and `_actions` (post-step code, which could poison the tool cache the next run restores). PATH, the tool installs and `.git` are read-only to the sandbox by default |
-| GitHub token | `contents: read` (nothing can be pushed), `issues: write` (comments; cannot approve, edit or close a pull request), `pull-requests: read`. The token covers this repository only and expires with the job. No other secret is referenced in the job, so none reaches the runner |
+| Endpoint credential, through code that runs later with it | Sandbox write denies on what a later `claude` start (a retry) or a later step executes: git config and shell profiles in the home directory, the workspace's `.claude/`, the runner's `_temp` (where the generated settings live) and `_actions` (post-step code, which could poison the tool cache the next run restores). PATH, the tool installs and `.git` are read-only to the sandbox by default |
+| GitHub token | `contents: read`, so nothing can be pushed. `pull-requests: write`, which creating a comment needs, also lets the token approve, edit or close pull requests in this repository. Turning off the repository setting that lets Actions approve pull requests removes the approval part. The token covers this repository only and expires with the job. No other secret is referenced in the job, so none reaches the runner |
 
-What stays possible: posting, editing or deleting comments and issues in this repository, using
-the token the scripts need against GitHub's rate limits.
+What stays possible, with the token the scripts need against GitHub's rate limits: commenting on,
+editing or closing pull requests in this repository, and approving them while the repository
+setting allows Actions to.
 
 The guards were checked on a GitHub runner by pointing Claude Code at a fake API server that
 issued the probing tool calls. With the scrub off, Bash read the credential from both its
@@ -82,6 +83,15 @@ environment and `/proc`. With it on, it reached neither, and the denied paths re
   does not exist under a read-only parent makes bwrap fail every command.
 - **Do not deny `.git` in the sandbox settings.** The sandbox writes its own placeholder for
   `.git/config` and fails every command when `.git` is read-only.
+- **A composite action ignores a `continue-on-error` expression that reads `steps`.** The step
+  fails the job anyway, while the same expression works on a `run` step. `Comment on PR`
+  (composite) therefore takes a literal `true`, and the last step fails a test run on its
+  outcome.
+- **Creating a comment on a pull request needs `pull-requests: write`.** With `issues: write`
+  only, editing an existing comment works and creating one returns 403.
+- **A resumed session repeats its failure.** A session that ended on a tool call written as text
+  ended the same way within a turn or two of `--resume`. Retries start fresh and reuse the
+  script output on disk instead.
 - **The scrub needs `socat`.** Without it Claude Code refuses to start the sandbox and, with the
   scrub on, refuses every Bash command. The runner image ships `bubblewrap` but not `socat`.
 - **The scrub ignores `permissions.defaultMode`.** Print mode denies any tool call no allow rule
