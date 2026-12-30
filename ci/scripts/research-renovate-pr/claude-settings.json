@@ -1,7 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
-    "defaultMode": "dontAsk",
     "allow": [
       "Skill(research-version-changes)",
       "Read(./**)",
@@ -11,15 +10,23 @@
       "Edit(./.research/**)",
       "Task",
       "WebFetch",
-      "Bash(python3 -I .claude/skills/research-version-changes/scripts/fetch_release_notes.py *)",
-      "Bash(.claude/skills/research-version-changes/scripts/chart_diff.sh *)",
-      "Bash(git ls-remote *)"
+      "Bash"
     ],
     "deny": [
       "Read(//proc/**)",
-      "Read(//etc/**)",
       "WebSearch"
     ]
+  },
+  "sandbox": {
+    "failIfUnavailable": true,
+    "filesystem": {
+      "denyWrite": [
+        "~/.gitconfig",
+        "~/.config",
+        "~/.bashrc",
+        "~/.profile"
+      ]
+    }
   },
   "env": {
     "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
