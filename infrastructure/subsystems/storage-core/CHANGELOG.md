@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.3](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-storage-core-v0.9.2...infra-storage-core-v0.9.3) (2026-12-30)
+
+
+### ✨ Features
+
+* **infra-storage-core:** serve Garage web admin UI on the admin hostname ([#4850](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4850)) ([85a2330](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/85a2330fc3c16dcaccb043c72ed189aa31a4fc3b))
+* **infra-storage-core:** update docker.io/dxflrs/garage (v2.5.0 -&gt; v2.6.0) ([#4714](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4714)) ([6657ab4](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/6657ab447e7874612c1b54f6baaa720ef64f726a))
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **infra-storage-core:** update digest docker.io/alpine/k8s (dcb7185 -&gt; 7a82aee) ([#4606](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4606)) ([abf1aee](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/abf1aeed5dd79091766ab1380ee6b2591a42d9f7))
+* **infra-storage-core:** update docker.io/alpine/k8s (1.37.2 -&gt; 1.37.3) ([#4707](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4707)) ([809abb4](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/809abb49da6e7a238718e6fc680cf6db43fe958d))
+* **infra-storage-core:** update longhorn (1.13.0 -&gt; 1.13.1) ([#4769](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4769)) ([51499f4](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/51499f40a216a979281cc89601e973368ae854d5))
+
 ## [0.9.2](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-storage-core-v0.9.1...infra-storage-core-v0.9.2) (2026-11-11)
 
 
