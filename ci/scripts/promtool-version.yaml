@@ -8,4 +8,4 @@
 # (infrastructure/subsystems/observability-core). A promtool newer than the evaluator
 # can accept PromQL the evaluator rejects.
 # renovate: datasource=docker depName=prom/prometheus
-version: "v3.16.0"
+version: "v3.17.0"

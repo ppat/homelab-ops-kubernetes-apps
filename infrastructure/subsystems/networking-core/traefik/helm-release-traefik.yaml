@@ -14,7 +14,7 @@ spec:
         kind: HelmRepository
         name: traefik-repository
         namespace: flux-system
-      version: 43.0.0
+      version: 43.4.0
   dependsOn:
   - name: metallb-release
     namespace: metallb-system

@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
       - name: wyoming-piper
-        image: rhasspy/wyoming-piper:2.5.4@sha256:333622ab9e4bcd00c80a37219b90a1a9d6aa3fd1ad34e0a6e3bddd36ee999efd
+        image: rhasspy/wyoming-piper:2.5.7@sha256:c20e2b4db66e4deafab706bc9200243f6848e87d42e17aa9c7c22b7f8b9d7020
         args: ["--voice", "en_US-lessac-medium"]
         livenessProbe:
           tcpSocket:

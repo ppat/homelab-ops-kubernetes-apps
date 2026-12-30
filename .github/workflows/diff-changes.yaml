@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   detect-changes:
-    uses: ppat/github-workflows/.github/workflows/detect-changed-files.yaml@71abc9fe3a7e32b786d2ce540e51d1ef0af749fb # v10.0.0
+    uses: ppat/github-workflows/.github/workflows/detect-changed-files.yaml@bf68c6f93f300edad60da04f10e8f867ac47a4d0 # v12.0.0
     with:
       # yamllint disable-line rule:indentation
       files: |
@@ -68,7 +68,7 @@ jobs:
       shell: bash
       # yamllint disable-line rule:indentation
       run: |
-        if echo "${CHANGED_FILES}" | tr ' ' '\n' | grep -qE '^(\.github/workflows/diff-changes\.yaml|ci/test/diff-changes\.krmignore|components/)'; then
+        if grep -qE '^(\.github/workflows/diff-changes\.yaml|ci/test/diff-changes\.krmignore|components/)' < <(tr ' ' '\n' <<< "${CHANGED_FILES}"); then
           echo "Broad change detected (workflow or shared component) - testing all modules..."
           mapfile -t modules < <(find ci/test -mindepth 1 -maxdepth 1 -type d \( -name 'apps-*' -o -name 'infra-*' \) -printf '%f\n' | sort)
         else
@@ -104,7 +104,7 @@ jobs:
     steps:
     - name: Flux Diff
       id: flux-diff
-      uses: ppat/homelab-ops-actions/actions/flux-diff@dabb7c51177ba40ea15235f18d0c1f2dee4b0c9f # v3.1.0
+      uses: ppat/homelab-ops-actions/actions/flux-diff@b29230f9dbd29c4dd537f3710cb7c81f21f9db24 # v3.6.0
       with:
         log_level: DEBUG
         # One run renders the whole graph, so `all` reports Kustomization and Helm output
@@ -117,7 +117,7 @@ jobs:
         token: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Comment on PR w/ diff
-      uses: ppat/homelab-ops-actions/actions/comment-on-pr@dabb7c51177ba40ea15235f18d0c1f2dee4b0c9f # v3.1.0
+      uses: ppat/homelab-ops-actions/actions/comment-on-pr@b29230f9dbd29c4dd537f3710cb7c81f21f9db24 # v3.6.0
       if: ${{ steps.flux-diff.outputs.diff != '' }}
       continue-on-error: true
       with:
