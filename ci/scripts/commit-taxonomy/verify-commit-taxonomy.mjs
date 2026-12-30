@@ -284,8 +284,19 @@ function flatten(configs) {
 // 3. Template evaluation (the exact handlebars grammar these configs use).
 // ---------------------------------------------------------------------------
 
-function evalTemplate(tpl, { packageFileDir, updateType, semanticCommitType, semanticCommitScope }, src) {
+function evalTemplate(tpl, { packageFileDir, updateType, semanticCommitType, semanticCommitScope, rawSemanticCommitScope }, src) {
   let out = tpl;
+  // {{#unless (or (equals semanticCommitType 'chore') (equals (lookup (split semanticCommitScope '-') 0) 'internal'))}}!{{/unless}}
+  // -- the preset's major rule withholds '!' from a chore type or an internal-*
+  // scope. Renovate evaluates this on the prefix pass, BEFORE a scope that is
+  // itself a template is rendered, so the scope test reads the raw scope string
+  // (rawSemanticCommitScope), not the resolved one the rest of the prefix uses.
+  out = out.replace(
+    /\{\{#unless \(or \(equals semanticCommitType '([^']*)'\) \(equals \(lookup \(split semanticCommitScope '([^']*)'\) (\d+)\) '([^']*)'\)\)\}\}(.*?)\{\{\/unless\}\}/g,
+    (_, type, sep, idx, seg, body) => {
+      const raw = String(rawSemanticCommitScope ?? semanticCommitScope ?? '');
+      return (semanticCommitType === type || (raw.split(sep)[Number(idx)] ?? '') === seg) ? '' : body;
+    });
   // {{semanticCommitType}}{{#if semanticCommitScope}}({{semanticCommitScope}}){{/if}}!:
   // -- the breaking-marker prefix ppat/renovate-presets sets on its major rule.
   // Renovate exposes semanticCommitType/semanticCommitScope to templates
@@ -544,7 +555,7 @@ function resolveCell(rootDefaults, rules, occ, updateType) {
   // as a prefix would render a header with a leading space and no type at all.
   if (eff.commitMessagePrefix) {
     const prefix = evalTemplate(eff.commitMessagePrefix,
-      { ...cell, semanticCommitType: eff.semanticCommitType, semanticCommitScope: scope },
+      { ...cell, semanticCommitType: eff.semanticCommitType, semanticCommitScope: scope, rawSemanticCommitScope: String(eff.semanticCommitScope ?? '') },
       applied.join(','));
     if (prefix == null) return { cell, header: null, applied, eff };
     header = `${prefix} ${subject}`;
@@ -755,55 +766,56 @@ async function runSelfTest(lintHeader, rootDefaults, rules, configs, builtins) {
     } else { caught++; note(`self-test: off-enum renovate-config scope rendered '${leaked.header}' and was caught`); }
   }
 
-  // breaking-marker pair. The shared preset attaches '!' through a handlebars
-  // prefix on its major rule, and .github/renovate/override-breaking-changes.json
-  // strips it back off the surfaces that reach no consumer. Both halves need
-  // falsifying, and either alone is vacuous: a template that silently rendered
-  // nothing would make the strip rule look load-bearing when it is not, and a
-  // strip rule that matched nothing would leave the marker unopposed.
-  // (i) vacuity guard -- the marker template must actually render a marker.
-  const markerTpl = '{{semanticCommitType}}{{#if semanticCommitScope}}({{semanticCommitScope}}){{/if}}!:';
-  for (const [ctx, want] of [
-    [{ semanticCommitType: 'chore', semanticCommitScope: 'github-actions' }, 'chore(github-actions)!:'],
-    [{ semanticCommitType: 'feat', semanticCommitScope: '' }, 'feat!:'],
-  ]) {
-    const got = evalTemplate(markerTpl, { packageFileDir: '.github/workflows', updateType: 'major', ...ctx }, 'self-test');
-    if (got !== want) fail(`SELF-TEST: breaking-marker template rendered ${JSON.stringify(got)}, expected '${want}' -- every marker verdict below is vacuous`);
-    else caught++;
+  // breaking-marker pair. The shared preset's major rule renders '!' through a
+  // conditional prefix that withholds it from a chore type or an internal-*
+  // scope, which is what keeps the marker off this repo's internal surfaces.
+  // Both halves need falsifying: a template that silently rendered nothing, or
+  // that never withheld the marker, would make every verdict below vacuous.
+  const markerRule = rules.find((e) => e.src.includes('renovate-presets/default.json') &&
+    (e.rule.matchUpdateTypes ?? []).includes('major') && String(e.rule.commitMessagePrefix ?? '').includes('!'));
+  if (!markerRule) {
+    fail("SELF-TEST: no major rule in the shared default preset renders '!' -- the marker moved; re-derive this pair");
+  } else {
+    // (i) vacuity guard -- the real template, both directions, including the
+    //     raw-scope limit: a scope that is itself a template is tested as text.
+    const tpl = markerRule.rule.commitMessagePrefix;
+    for (const [ctx, want] of [
+      [{ semanticCommitType: 'chore', semanticCommitScope: 'github-actions' }, 'chore(github-actions):'],
+      [{ semanticCommitType: 'feat', semanticCommitScope: '' }, 'feat!:'],
+      [{ semanticCommitType: 'feat', semanticCommitScope: 'internal-dependencies' }, 'feat(internal-dependencies):'],
+      [{ semanticCommitType: 'feat', semanticCommitScope: 'infra-storage-core', rawSemanticCommitScope: "infra-{{ lookup (split packageFileDir '/') 2 }}" }, 'feat(infra-storage-core)!:'],
+      [{ semanticCommitType: 'feat', semanticCommitScope: 'internal-dependencies', rawSemanticCommitScope: '{{#if isMajor}}internal-dependencies{{/if}}' }, 'feat(internal-dependencies)!:'],
+    ]) {
+      const got = evalTemplate(tpl, { packageFileDir: 'infrastructure/subsystems/storage-core/x', updateType: 'major', ...ctx }, 'self-test');
+      if (got !== want) fail(`SELF-TEST: breaking-marker template rendered ${JSON.stringify(got)} for ${JSON.stringify(ctx)}, expected '${want}' -- every marker verdict below is vacuous`);
+      else caught++;
+    }
+    // (ii) injection through it -- make the preset mark every major. Each
+    //      occupied cell whose header changes is one the condition was keeping
+    //      unmarked, and commitlint must reject it. Derived from occupancy, so a
+    //      preset move cannot blind it; and if nothing changes, the condition is
+    //      carrying nothing here and this pair must be re-derived.
+    const unconditional = rules.map((e) => e === markerRule
+      ? { ...e, rule: { ...e.rule, commitMessagePrefix: '{{semanticCommitType}}{{#if semanticCommitScope}}({{semanticCommitScope}}){{/if}}!:' } }
+      : e);
+    let loadBearing = 0;
+    let example = null;
+    for (const o of occ) {
+      const real = resolveCell(rootDefaults, rules, o, 'major');
+      if (!real.header) continue;
+      const marked = resolveCell(rootDefaults, unconditional, o, 'major');
+      if (!marked.header) { fail(`SELF-TEST: unconditional-marker ${o.manager}:${o.depName}@${o.packageFile} major resolved to no emission -- resolver defect`); continue; }
+      if (marked.header === real.header) continue;
+      loadBearing++;
+      if ((await lintHeader(marked.header)).valid) {
+        fail(`SELF-TEST: the breaking marker on an internal surface was NOT caught: ${marked.header}`);
+      } else example ??= marked.header;
+    }
+    if (loadBearing === 0) {
+      fail("SELF-TEST: an unconditional '!' changes no occupied cell -- either the resolver stopped applying the " +
+           "preset's major rule or nothing here is chore/internal-* any more; re-derive this pair");
+    } else if (example) { caught++; note(`self-test: an unconditional marker surfaced '!' on ${loadBearing} cell(s), e.g. '${example}', and every one was caught`); }
   }
-  // (ii) injection through it -- remove the strip rule and every occupied cell
-  //      it changes must render an internal-scope '!' header that commitlint
-  //      rejects. The cells are derived, not named: which ones the strip carries
-  //      moves with the preset (the github-actions and pre-commit managers render
-  //      their own unmarked prefix there, so for them the strip changes nothing),
-  //      and a hard-coded probe goes blind the day the preset takes its cell over.
-  const stripSrcs = new Set(rules
-    .filter((e) => e.src.includes('override-breaking-changes') && e.rule.commitMessagePrefix === '')
-    .map((e) => e.src));
-  const unstripped = rules.filter((e) => !stripSrcs.has(e.src));
-  let loadBearing = 0;
-  let strippedOk = 0;
-  let example = null;
-  for (const o of occ) {
-    const stripped = resolveCell(rootDefaults, rules, o, 'major');
-    if (!stripped.header || !stripped.applied.some((s) => stripSrcs.has(s))) continue;
-    if (!(await lintHeader(stripped.header)).valid) {
-      fail(`SELF-TEST: a stripped internal-surface major does not resolve to an acceptable header: ${stripped.header}`);
-    } else strippedOk++;
-    const marked = resolveCell(rootDefaults, unstripped, o, 'major');
-    if (!marked.header) { fail(`SELF-TEST: unstripped ${o.manager}:${o.depName}@${o.packageFile} major resolved to no emission -- resolver defect`); continue; }
-    if (marked.header === stripped.header) continue;
-    loadBearing++;
-    if ((await lintHeader(marked.header)).valid) {
-      fail(`SELF-TEST: the breaking marker on an internal surface was NOT caught: ${marked.header}`);
-    } else example ??= marked.header;
-  }
-  if (strippedOk > 0) caught++;
-  if (loadBearing === 0) {
-    fail('SELF-TEST: removing the internal-surface marker strip changes no occupied cell -- either the ' +
-         'resolver stopped applying it or nothing on those paths is marked any more; re-derive whether ' +
-         'the strip rule in override-breaking-changes.json is still needed');
-  } else if (example) { caught++; note(`self-test: dropping the internal-surface marker strip surfaced '!' on ${loadBearing} cell(s), e.g. '${example}', and every one was caught`); }
 
   // unscoped-module pair (see 6c). Mutation: empty every path-derived scope, so a
   // module-path major renders through the preset's GUARDED marker template as
