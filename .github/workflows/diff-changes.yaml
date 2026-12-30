@@ -68,7 +68,7 @@ jobs:
       shell: bash
       # yamllint disable-line rule:indentation
       run: |
-        if echo "${CHANGED_FILES}" | tr ' ' '\n' | grep -qE '^(\.github/workflows/diff-changes\.yaml|ci/test/diff-changes\.krmignore|components/)'; then
+        if grep -qE '^(\.github/workflows/diff-changes\.yaml|ci/test/diff-changes\.krmignore|components/)' < <(tr ' ' '\n' <<< "${CHANGED_FILES}"); then
           echo "Broad change detected (workflow or shared component) - testing all modules..."
           mapfile -t modules < <(find ci/test -mindepth 1 -maxdepth 1 -type d \( -name 'apps-*' -o -name 'infra-*' \) -printf '%f\n' | sort)
         else
