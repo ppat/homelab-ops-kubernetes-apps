@@ -1,0 +1,12 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- docker-vm/
+- talos-vm/
+- talos-vm-lifecycle/
+- vm-rebuild/
+
+sortOptions:
+  order: fifo

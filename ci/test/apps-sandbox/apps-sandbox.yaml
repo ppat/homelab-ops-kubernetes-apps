@@ -1,0 +1,37 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps-sandbox
+  namespace: flux-system
+spec:
+  interval: 15m0s
+  path: ./apps/subsystems/sandbox
+  prune: false
+  postBuild:
+    substitute:
+      secret_store: fake
+      sandbox_dns_zone_key: sandbox_dns_zone
+      dns_zone: example.com
+      sandbox_registry_host: harbor
+      sandbox_storage_class: standard
+  sourceRef:
+    kind: GitRepository
+    name: test-source
+    namespace: flux-system
+  timeout: 2m0s
+  wait: false
+  patches:
+  # The VirtualMachine CRD only exists once virt-operator runs, which this suite does not
+  # install. The VMs could not boot in kind anyway, so they are dropped here and their schema
+  # is left to kubeconform.
+  # yamllint disable-line rule:indentation
+  - patch: |-
+      $patch: delete
+      apiVersion: kubevirt.io/v1
+      kind: VirtualMachine
+      metadata:
+        name: irrelevant
+    target:
+      group: kubevirt.io
+      kind: VirtualMachine

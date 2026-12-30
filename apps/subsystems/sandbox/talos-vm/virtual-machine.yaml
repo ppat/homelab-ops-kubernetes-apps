@@ -1,0 +1,75 @@
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: talos-vm
+  namespace: sandbox-talos
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: talos-vm
+    spec:
+      # No live migration, since the cluster has no RWX block storage. A drained node
+      # restarts this VM and takes the single-member etcd down with it.
+      evictionStrategy: None
+      # Do not add a nodeAffinity here, required or preferred. The descheduler's
+      # RemovePodsViolatingNodeAffinity (infra kubernetes-extra) also evicts pods that sit off
+      # their preferred node, and with evictionStrategy None every eviction restarts the VM.
+      nodeSelector:
+        homelab-ops.internal/virtualization: "enabled"
+      tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+      domain:
+        cpu:
+          # cores and memory are starting points, not measured requirements.
+          cores: 4
+        resources:
+          requests:
+            memory: 8Gi
+        # No CPU limit, on purpose, because throttling stalls the guest. Raise the request.
+        devices:
+          disks:
+          # Every restart boots the containerDisk afresh, so Talos STATE resets and is rebuilt
+          # from cloudinitdisk. Only EPHEMERAL (etcd, images, pod data) persists, on statedisk.
+          - name: bootdisk
+            bootOrder: 1
+            disk:
+              bus: virtio
+          - name: statedisk
+            # Must match the machine config's EPHEMERAL VolumeConfig selector,
+            # `disk.serial == "talosstate"`. Without it etcd lands on the containerDisk and is
+            # wiped on every restart.
+            serial: talosstate
+            disk:
+              bus: virtio
+          - name: cloudinitdisk
+            disk:
+              bus: virtio
+          interfaces:
+          - name: default
+            masquerade: {}
+      networks:
+      - name: default
+        pod: {}
+      volumes:
+      - name: bootdisk
+        containerDisk:
+          # Built weekly by image-builder in homelab-ops-kubernetes-experiments, and not
+          # Renovate-managed. Each rebuild re-pushes the same tag, and once Harbor collects
+          # the old manifest this digest stops resolving. Re-pin after every rebuild with
+          # `crane digest <registry>/kubevirt/talos:<version>`. Harbor serves this project
+          # anonymously, so there is no imagePullSecret.
+          image: "${sandbox_registry_host}.${dns_zone}/kubevirt/talos:v1.13.8@sha256:270b8264e45fb1816199cffa5a657e6015b9e786de2dca6443fcee7d69b7065e"
+      - name: statedisk
+        persistentVolumeClaim:
+          claimName: talos-vm-storage
+      - name: cloudinitdisk
+        cloudInitNoCloud:
+          # A Secret, never inline userData, because the machine config holds the CA private
+          # key and inline userData is readable by anyone who can `get` the VirtualMachine.
+          secretRef:
+            name: talos-vm-cloud-init

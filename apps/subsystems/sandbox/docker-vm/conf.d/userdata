@@ -1,0 +1,350 @@
+#cloud-config
+hostname: docker-vm
+
+# The SSH host key is supplied rather than generated. Root resets every boot, so a
+# generated key would change on every restart and break known_hosts for
+# DOCKER_HOST=ssh:// clients, which report it as an obscure Docker connection error.
+# Only ed25519 is supplied, and no other key type is generated.
+# An empty ssh_host_private_key in the secret store renders fine and leaves sshd
+# unable to start. ESO templates are sprig without Helm's extras, so `required`
+# cannot guard it. Using it fails the render as an undefined function.
+ssh_keys:
+  ed25519_private: |{{ .ssh_host_private_key | trim | nindent 14 }}
+  ed25519_public: '{{ .ssh_host_public_key | trim }}'
+
+# Only sudo here. The docker group does not exist yet at this stage, and runcmd adds
+# this user to it once it does.
+users:
+- name: docker
+  groups: [sudo]
+  shell: /bin/bash
+  sudo: 'ALL=(ALL) NOPASSWD:ALL'
+  lock_passwd: true
+  ssh_authorized_keys:
+  - '{{ .ssh_public_key }}'
+
+# Mounted by the serial set in virtual-machine.yaml. nofail keeps a failed mount from
+# hanging boot, and the mountpoint guard in runcmd then fails provisioning loudly
+# instead of letting dockerd write to the root filesystem.
+fs_setup:
+- label: dockerdata
+  filesystem: ext4
+  device: /dev/disk/by-id/virtio-dockerdata
+  partition: none
+  overwrite: false
+mounts:
+- ["/dev/disk/by-id/virtio-dockerdata", "/var/lib/docker", "ext4", "defaults,nofail", "0", "2"]
+
+# 95-docker-host-status is written here, not in runcmd, so it exists even when runcmd
+# aborts. The systemd units are upstream's reference units, pointed at /usr/local/bin
+# where runcmd installs the static binaries.
+write_files:
+# Pins DNS to the cluster's CoreDNS. The registry mirror in daemon.json is an
+# internal hostname, so a resolver change from DHCP would silently send dockerd to
+# the public registry instead.
+# enp1s0 must be the name cloud-init's 50-cloud-init.yaml gives the NIC, so this
+# merges onto that device. A mismatch breaks SSH for every user of this VM. dhcp4
+# is not repeated, so DHCP still assigns the address.
+# The dhcp6 override is required too. networkd rejects use-dns values that differ
+# between dhcp4 and dhcp6.
+- path: /etc/netplan/90-dns-override.yaml
+  permissions: '0600'
+  content: |
+    network:
+      version: 2
+      ethernets:
+        enp1s0:
+          dhcp4-overrides:
+            use-dns: false
+          dhcp6-overrides:
+            use-dns: false
+          nameservers:
+            addresses:
+            - 10.43.0.10
+- path: /etc/systemd/system/containerd.service
+  permissions: '0644'
+  content: |
+    # Verbatim from https://github.com/containerd/containerd, contrib/systemd/containerd.service.
+    [Unit]
+    Description=containerd container runtime
+    Documentation=https://containerd.io
+    After=network.target dbus.service
+
+    [Service]
+    ExecStartPre=-/sbin/modprobe overlay
+    ExecStart=/usr/local/bin/containerd
+
+    Type=notify
+    Delegate=yes
+    KillMode=process
+    Restart=always
+    RestartSec=5
+
+    LimitNPROC=infinity
+    LimitCORE=infinity
+    TasksMax=infinity
+    OOMScoreAdjust=-999
+
+    [Install]
+    WantedBy=multi-user.target
+- path: /etc/systemd/system/docker.socket
+  permissions: '0644'
+  content: |
+    # Verbatim from https://github.com/moby/moby, contrib/init/systemd/docker.socket.
+    [Unit]
+    Description=Docker Socket for the API
+
+    [Socket]
+    ListenStream=/run/docker.sock
+    SocketMode=0660
+    SocketUser=root
+    SocketGroup=docker
+
+    [Install]
+    WantedBy=sockets.target
+- path: /etc/systemd/system/docker.service
+  permissions: '0644'
+  content: |
+    # From https://github.com/moby/moby, contrib/init/systemd/docker.service, with
+    # ExecStart pointed at /usr/local/bin/dockerd.
+    [Unit]
+    Description=Docker Application Container Engine
+    Documentation=https://docs.docker.com
+    After=network-online.target nss-lookup.target docker.socket firewalld.service containerd.service time-set.target
+    Wants=network-online.target containerd.service
+    Requires=docker.socket
+    StartLimitBurst=3
+    StartLimitIntervalSec=60
+
+    [Service]
+    Type=notify
+    ExecStart=/usr/local/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+    ExecReload=/bin/kill -s HUP $MAINPID
+    TimeoutStartSec=0
+    RestartSec=2
+    Restart=always
+
+    LimitNPROC=infinity
+    LimitCORE=infinity
+    TasksMax=infinity
+
+    Delegate=yes
+    KillMode=process
+    OOMScoreAdjust=-500
+
+    [Install]
+    WantedBy=multi-user.target
+# Sends Docker Hub pulls through Harbor's pull-through cache. dockerd's
+# registry-mirrors applies only to Docker Hub and accepts only a plain origin. The
+# containerd overridePath form the Talos VM uses (https://<harbor>/v2/docker.io)
+# fails here. dockerd doubles the /v2/, Harbor returns 404, and dockerd falls back
+# to the public registry while `docker pull` still exits 0.
+# dockerio-harbor is a dedicated hostname. A Traefik rewrite in the clusters repo
+# (clusters/nas/harbor-dockerio-mirror/) inserts the docker.io project segment
+# Harbor expects. The same rewrite on Harbor's real hostname would break every
+# other path Harbor serves. A containerd hosts.toml has no effect here, because
+# dockerd builds its own resolver from this file.
+- path: /etc/docker/daemon.json
+  permissions: '0644'
+  content: |
+    {
+      "registry-mirrors": ["https://dockerio-harbor.nas.{{ .dns_zone }}"]
+    }
+- path: /etc/update-motd.d/95-docker-host-status
+  permissions: '0755'
+  content: |
+    #!/bin/sh
+    # SSH comes up whether or not cloud-init and dockerd succeeded, so this login
+    # banner is where a broken provisioning run becomes visible.
+    status="$(cloud-init status 2>/dev/null)"
+    case "$status" in
+      *"status: done"*) ;;
+      *)
+        printf '\n\033[1;31m*** cloud-init did not finish cleanly: %s ***\033[0m\n' "$status"
+        printf '    See: cloud-init status --long, /var/log/cloud-init-output.log\n\n'
+        ;;
+    esac
+
+    if ! systemctl is-active --quiet docker 2>/dev/null; then
+      printf '\n\033[1;31m*** docker.service is not active -- this box has no working Docker daemon ***\033[0m\n'
+      printf '    See: systemctl status docker containerd, journalctl -u docker -u containerd\n\n'
+    # dockerd can be active while the docker user still cannot reach it (see the
+    # /opt/docker-install bind mount in runcmd). Check the path DOCKER_HOST uses.
+    elif ! sudo -u docker /usr/local/bin/docker version >/dev/null 2>&1; then
+      printf '\n\033[1;31m*** docker.service is active, but the docker user cannot reach it -- DOCKER_HOST=ssh://docker@... is broken ***\033[0m\n'
+      printf '    See: sudo -u docker /usr/local/bin/docker version, ls -ld /var/lib/docker /opt/docker-install\n\n'
+    fi
+
+    # These relocations are best-effort in runcmd, so this is the only place a
+    # failed one shows.
+    for target in /var/cache /var/log /var/lib/apt/lists /opt/build-scratch; do
+      if ! mountpoint -q "$target" 2>/dev/null; then
+        printf '\n\033[1;31m*** %s is not on the data disk -- writes are landing on the root filesystem instead ***\033[0m\n' "$target"
+        printf '    See: /var/log/cloud-init-output.log\n\n'
+      fi
+    done
+
+# Docker is installed from upstream static binaries onto the data disk rather than
+# from apt into the root filesystem, which resets every boot and has little free
+# space. The binaries are fetched once and kept across restarts.
+# The downloads carry no checksum pins. Nothing recomputes a checksum on a Renovate
+# version bump, so a pin would break boot on every bump.
+runcmd:
+- |
+  # Reports the provisioning verdict on the serial console, which the
+  # guest-console-log sidecar ships to Loki and the rebuild CronJob reads by the fixed
+  # HOMELAB-OPS-PROVISION-* prefixes. FAILED is written explicitly so a failure stays
+  # distinguishable from a run that has not finished.
+  #
+  # The trap is set before `set -euo pipefail` because older dash builds reject
+  # pipefail and abort the script, and the trap must already be armed to report it.
+  # /bin/sh is dash, so this uses EXIT, not the bash-only ERR, and has no $LINENO,
+  # which dash does not set and `set -u` makes fatal. The trap does not fire on an
+  # uncaught SIGTERM, so a VM torn down mid-boot emits no verdict.
+  trap 'rc=$?; [ "$rc" -eq 0 ] || printf "HOMELAB-OPS-PROVISION-FAILED docker-vm rc=%s\n" "$rc" > /dev/console' EXIT
+
+  set -euo pipefail
+
+  # Activates the DNS pin, which cloud-init's own netplan apply ran too early to see.
+  # Best-effort, because DHCP hands out the same resolver.
+  netplan apply || true
+
+  # Refuse to start dockerd on the root filesystem when the data disk did not mount.
+  mountpoint -q /var/lib/docker
+
+  # dockerd sets its data-root to 0710 root:root on start, which blocks the docker
+  # user from every binary under /var/lib/docker. Root is unaffected, so testing as
+  # root misses it. The bind mount exposes the same directory at a path dockerd does
+  # not own. Hard guard, because a failure here leaves a VM that looks healthy and is
+  # unusable over DOCKER_HOST=ssh://docker@.
+  install -d /var/lib/docker/.install /opt/docker-install
+  mount --bind /var/lib/docker/.install /opt/docker-install
+  mountpoint -q /opt/docker-install
+
+  # Docker's containerd image store keeps pulled images under /var/lib/containerd,
+  # not the data-root, so without this every image lands on the root filesystem and
+  # is lost on restart. A bind mount rather than a containerd `root` setting, so
+  # `mountpoint -q` can confirm it before containerd starts. Hard guard, because a
+  # silent failure looks healthy.
+  install -d /var/lib/docker/.containerd /var/lib/containerd
+  mount --bind /var/lib/docker/.containerd /var/lib/containerd
+  mountpoint -q /var/lib/containerd
+
+  # Moves routine package and log churn off the root filesystem. Best-effort, because
+  # losing root headroom is recoverable and 95-docker-host-status reports it at login.
+  install -d /var/lib/docker/.cache /var/lib/docker/.log /var/lib/docker/.apt-lists
+  mount --bind /var/lib/docker/.cache /var/cache || true
+  mount --bind /var/lib/docker/.log /var/log || true
+  mount --bind /var/lib/docker/.apt-lists /var/lib/apt/lists || true
+
+  if mountpoint -q /var/log; then
+    # journald keeps writing to the now-hidden root copy until restarted, and falls
+    # back to volatile storage unless /var/log/journal exists with the
+    # systemd-journal group.
+    install -d -m 2755 -o root -g systemd-journal /var/log/journal
+    systemctl restart systemd-journald
+  fi
+
+  # Scratch space on the data disk for large ad hoc work, such as the Talos
+  # containerDisk build. The backing directory is owned by docker so it needs no
+  # sudo. The mountpoint stays root-owned, so a failed bind mount shows up as
+  # "Permission denied" instead of silently filling the root filesystem.
+  install -d /opt/build-scratch
+  install -d -m 0755 -o docker -g docker /var/lib/docker/.build-scratch
+  mount --bind /var/lib/docker/.build-scratch /opt/build-scratch || true
+
+  # Wiped every boot, because unlike the root filesystem the data disk would keep it
+  # forever. Nothing can be using it yet at this point in boot.
+  if mountpoint -q /opt/build-scratch; then
+    rm -rf /opt/build-scratch/*
+  fi
+
+  # Purged rather than masked. Masking a service whose timer has already started
+  # fails the timer and leaves systemctl reporting degraded on every boot. Root
+  # resets, so the purge repeats each boot.
+  # apt-get autoremove is deliberately not run. It would also remove git, htop, and
+  # tmux, which operators use.
+  DEBIAN_FRONTEND=noninteractive apt-get purge -y snapd squashfs-tools \
+    unattended-upgrades fwupd packagekit modemmanager udisks2 landscape-common \
+    open-vm-tools multipath-tools software-properties-common ubuntu-server || true
+
+  # These timers belong to packages that stay installed. disable, not mask, for the
+  # same reason as the purge above.
+  systemctl disable --now apt-daily.timer apt-daily-upgrade.timer man-db.timer || true
+
+  # Removes kernel headers and the caches written earlier this boot. /var/lib/apt/lists
+  # is kept, since it is on the data disk and saves an apt-get update after a restart.
+  rm -rf /usr/src/* /var/cache/*
+
+  # renovate: datasource=github-releases depName=moby/moby extractVersion=^docker-v(?<version>.*)$
+  DOCKER_VERSION="29.10.2"
+  # renovate: datasource=github-releases depName=docker/buildx extractVersion=^v(?<version>.*)$
+  BUILDX_VERSION="0.39.1"
+  # renovate: datasource=github-releases depName=docker/compose extractVersion=^v(?<version>.*)$
+  COMPOSE_VERSION="5.8.1"
+
+  # /opt/docker-install, not /var/lib/docker/.install, so the docker user can reach
+  # the symlink targets.
+  ENGINE_DIR="/opt/docker-install/engine-${DOCKER_VERSION}"
+  # Fetched only when absent, through a .partial directory. The data disk keeps it
+  # across restarts, and an unconditional fetch would turn a download outage into a
+  # VM with no Docker. Staging keeps an interrupted extraction from passing this guard
+  # on the next boot. The version is in the path, so a version bump fetches fresh.
+  if [ ! -d "${ENGINE_DIR}" ]; then
+    rm -rf "${ENGINE_DIR}.partial"
+    mkdir -p "${ENGINE_DIR}.partial"
+    curl -fsSL "https://download.docker.com/linux/static/stable/x86_64/docker-${DOCKER_VERSION}.tgz" \
+      | tar -xz -C "${ENGINE_DIR}.partial" --strip-components=1
+    chmod 0755 "${ENGINE_DIR}.partial"/*
+    mv "${ENGINE_DIR}.partial" "${ENGINE_DIR}"
+  fi
+
+  CLI_PLUGINS_DIR="/opt/docker-install/cli-plugins"
+  mkdir -p "${CLI_PLUGINS_DIR}"
+  BUILDX_BIN="${CLI_PLUGINS_DIR}/docker-buildx-${BUILDX_VERSION}"
+  COMPOSE_BIN="${CLI_PLUGINS_DIR}/docker-compose-${COMPOSE_VERSION}"
+  # Staged the same way. curl writes the file as it streams, so a cut-off download
+  # would otherwise pass the -x guard.
+  if [ ! -x "${BUILDX_BIN}" ]; then
+    curl -fsSL -o "${BUILDX_BIN}.partial" \
+      "https://github.com/docker/buildx/releases/download/v${BUILDX_VERSION}/buildx-v${BUILDX_VERSION}.linux-amd64"
+    chmod 0755 "${BUILDX_BIN}.partial"
+    mv "${BUILDX_BIN}.partial" "${BUILDX_BIN}"
+  fi
+  if [ ! -x "${COMPOSE_BIN}" ]; then
+    curl -fsSL -o "${COMPOSE_BIN}.partial" \
+      "https://github.com/docker/compose/releases/download/v${COMPOSE_VERSION}/docker-compose-linux-x86_64"
+    chmod 0755 "${COMPOSE_BIN}.partial"
+    mv "${COMPOSE_BIN}.partial" "${COMPOSE_BIN}"
+  fi
+
+  install -d /usr/local/bin /usr/local/lib/docker/cli-plugins
+  for bin in containerd containerd-shim-runc-v2 ctr docker dockerd docker-init docker-proxy runc; do
+    ln -sf "${ENGINE_DIR}/${bin}" "/usr/local/bin/${bin}"
+  done
+  ln -sf "${BUILDX_BIN}" /usr/local/lib/docker/cli-plugins/docker-buildx
+  ln -sf "${COMPOSE_BIN}" /usr/local/lib/docker/cli-plugins/docker-compose
+
+  # The docker-ce package would normally create this group. This is the membership
+  # deferred from users above.
+  getent group docker >/dev/null || groupadd --system docker
+  usermod -aG docker docker
+
+  systemctl daemon-reload
+  systemctl enable --now containerd.service
+  systemctl enable --now docker.service
+
+  # mise for the docker user, which tasks run as over SSH. Only mise, cargo-binstall,
+  # and usage. Each task's own mise.toml brings its tools. /home is on the resetting
+  # root, so this reinstalls every boot and task tools never accumulate.
+  # Best-effort, because dockerd does not depend on it.
+  su - docker -c '
+    set -eu
+    curl -fsSL https://mise.run | sh
+    echo "eval \"\$(\$HOME/.local/bin/mise activate bash)\"" >> "$HOME/.bashrc"
+    mkdir -p "$HOME/.config/mise"
+    printf "%s\n" "[tools]" "cargo-binstall = \"latest\"" "usage = \"latest\"" > "$HOME/.config/mise/config.toml"
+    "$HOME/.local/bin/mise" install
+  ' || true
+
+  printf 'HOMELAB-OPS-PROVISION-OK docker-vm %s\n' "$(date -Is)" > /dev/console

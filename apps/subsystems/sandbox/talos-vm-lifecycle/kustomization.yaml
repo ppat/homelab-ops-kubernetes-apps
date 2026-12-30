@@ -1,0 +1,33 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- secrets.yaml
+- cronjob-bootstrap-talos-vm.yaml
+- cronjob-reset-talos-vm.yaml
+- agent-admin-credentials.yaml
+- cronjob-provision-agent-admin.yaml
+
+configMapGenerator:
+- name: bootstrap-scripts
+  namespace: sandbox-talos
+  files:
+  - scripts/bootstrap.sh
+  options:
+    annotations:
+      kustomize.toolkit.fluxcd.io/substitute: disabled
+- name: reset-scripts
+  namespace: sandbox-talos
+  files:
+  - scripts/reset.sh
+  options:
+    annotations:
+      kustomize.toolkit.fluxcd.io/substitute: disabled
+- name: provision-agent-admin-scripts
+  namespace: sandbox-lifecycle
+  files:
+  - scripts/provision-agent-admin.sh
+  options:
+    annotations:
+      kustomize.toolkit.fluxcd.io/substitute: disabled

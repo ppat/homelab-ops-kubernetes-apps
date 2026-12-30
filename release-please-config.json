@@ -67,6 +67,12 @@
       "component": "apps-obsidian-vault",
       "extra-label": "pr-type:release,subsystem:apps-obsidian-vault"
     },
+    "apps/subsystems/sandbox": {
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": true,
+      "component": "apps-sandbox",
+      "extra-label": "pr-type:release,subsystem:apps-sandbox"
+    },
     "infrastructure/bootstrap/crds": {
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true,

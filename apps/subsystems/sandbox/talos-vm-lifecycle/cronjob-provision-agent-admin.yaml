@@ -1,0 +1,149 @@
+---
+# Mints the credential AI agents use, a token for an `agent-admin` ServiceAccount bound to
+# cluster-admin inside the sandbox cluster. Agents never get the talosconfig certificate,
+# which cannot be revoked short of rotating the CA. Deleting the ServiceAccount revokes the
+# token, but the next run recreates it, so suspend this CronJob first for a lasting revoke.
+#
+# Runs in `sandbox-lifecycle`, not beside the VM. It writes a Secret on the host cluster,
+# and `sandbox-talos` is denied host-API egress, which its network policy probe asserts. A
+# carve-out for this pod would weaken that namespace's isolation and what the probe proves.
+#
+# Reaching the VM is therefore cross-namespace, and the clusters repo's network policies
+# for both namespaces must allow it. A missing allow shows up as `connection refused`,
+# which looks like the VM being down.
+#
+# ../vm-rebuild/ also triggers this right after bootstrap. On demand:
+# `kubectl create job -n sandbox-lifecycle provision-agent-admin-$(date +%s) --from=cronjob/provision-agent-admin`
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: provision-agent-admin
+  namespace: sandbox-lifecycle
+  labels:
+    app.kubernetes.io/name: provision-agent-admin
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  # Bounds, with the push and pull refresh intervals, how long consumers hold a dead token
+  # after etcd is wiped. A run against a working credential is two API calls, and an
+  # unneeded re-mint leaves the previous token valid.
+  schedule: "*/15 * * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: provision-agent-admin
+    spec:
+      backoffLimit: 0
+      # Must cover two retry loops of MAX_ATTEMPTS x RETRY_INTERVAL_SECONDS each. The
+      # `talosctl kubeconfig` calls have no timeout of their own, so against a Talos API that
+      # never answers only this deadline bounds them.
+      activeDeadlineSeconds: 2700
+      # No ttlSecondsAfterFinished, for the reason given in cronjob-bootstrap-talos-vm.yaml.
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: provision-agent-admin
+        spec:
+          restartPolicy: Never
+          serviceAccountName: provision-agent-admin
+          # For the host-cluster Secret write, limited to one Secret by the Role in
+          # agent-admin-credentials.yaml.
+          automountServiceAccountToken: true
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: provision
+            # No runtime download in this pod, ever. `sandbox-lifecycle` has no internet
+            # egress and must not get any, because it can write host Secrets and holds a fresh
+            # cluster-admin credential. Both binaries come from image volumes.
+            #
+            # A download at pod start can still succeed, because new pods run unpoliced for
+            # a couple of seconds (the clusters repo's OPERATIONS.md covers this enforcement
+            # window). A working fetch is not evidence of an allow rule.
+            #
+            # Image as in cronjob-bootstrap-talos-vm.yaml.
+            image: docker.io/curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+            imagePullPolicy: IfNotPresent
+            command:
+            - /bin/sh
+            - /etc/scripts/provision-agent-admin.sh
+            env:
+            - name: ENDPOINT
+              value: talos-vm.sandbox-talos.svc.cluster.local
+            # The Role and the PushSecret in agent-admin-credentials.yaml name this same
+            # Secret. Change all three together.
+            - name: TARGET_NAMESPACE
+              value: sandbox-lifecycle
+            - name: TARGET_SECRET
+              value: sandbox-talos-agent-admin
+            - name: MAX_ATTEMPTS
+              value: "40"
+            - name: RETRY_INTERVAL_SECONDS
+              value: "15"
+            - name: TOKEN_DURATION
+              value: "8760h"
+            - name: HOME
+              value: /workspace
+            volumeMounts:
+            - name: scripts
+              mountPath: /etc/scripts
+              readOnly: true
+            - name: talosctl-bin
+              mountPath: /opt/talosctl
+              readOnly: true
+            - name: kubectl-bin
+              mountPath: /opt/kubectl
+              readOnly: true
+            - name: talosconfig
+              mountPath: /etc/talos
+              readOnly: true
+            - name: workspace
+              mountPath: /workspace
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 256Mi
+          volumes:
+          - name: scripts
+            configMap:
+              name: provision-agent-admin-scripts
+              defaultMode: 0o555
+          # Renovate handling as in cronjob-bootstrap-talos-vm.yaml.
+          - name: talosctl-bin
+            image:
+              reference: ghcr.io/siderolabs/talosctl:v1.14.6@sha256:4ef662a5e264af865e9d8ce665d0d5b9073c2d08bd7e72bce27d3cce5ae1550a
+              pullPolicy: IfNotPresent
+          # Tied to the sandbox's Kubernetes version, which `talosctl gen config` fixes, not
+          # to this host cluster. Check that before merging a bump.
+          - name: kubectl-bin
+            image:
+              reference: registry.k8s.io/kubectl:v1.37.2@sha256:fe049faa65ae483ac200009a949a68fa4c9985daea12c9cb1195c9c7965301fc
+              pullPolicy: IfNotPresent
+          - name: talosconfig
+            secret:
+              secretName: talos-vm-talosconfig
+              # No defaultMode, on purpose. This pod runs as uid 65534 with no fsGroup, so
+              # 0400 makes talosconfig unreadable, and the symptom is a talosctl auth error.
+          - name: workspace
+            emptyDir:
+              # HOME is here, so kubectl's cache for both API servers lands here. Set
+              # explicitly because the clusters repo's Kyverno policy otherwise mutates an
+              # unlimited emptyDir to 256Mi.
+              sizeLimit: 512Mi

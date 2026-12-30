@@ -1,0 +1,14 @@
+---
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: StepTemplate
+metadata:
+  name: validate-vm-rebuild
+spec:
+  try:
+  - description: Rebuild script ConfigMaps match git byte for byte
+    script:
+      # yamllint disable-line rule:line-length
+      content: ./scripts/assert-scripts-unsubstituted.sh sandbox-lifecycle rebuild-docker-vm-scripts vm-rebuild/scripts/rebuild-docker-vm.sh sandbox-lifecycle rebuild-talos-vm-scripts vm-rebuild/scripts/rebuild-talos-vm.sh
+  catch:
+  - script:
+      content: kubectl get configmap -n sandbox-lifecycle -o name

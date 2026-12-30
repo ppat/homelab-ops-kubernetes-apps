@@ -1,0 +1,89 @@
+---
+# Weekly destroy-and-rebuild of talos-vm. Steps 0 to 3 match rebuild-docker-vm. A
+# recreated talos-vm also needs etcd bootstrapped and the agent-admin credential
+# re-minted, and this pod can reach neither the Talos API nor the sandbox Kubernetes
+# API and must never hold their credentials. So steps 4 and 5 trigger the CronJobs that
+# do hold them (bootstrap-talos-vm in sandbox-talos, provision-agent-admin in
+# sandbox-lifecycle) and wait on their exit codes. Each namespace has its own
+# vm-rebuilder Role in the clusters repo.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: rebuild-talos-vm
+  namespace: sandbox-lifecycle
+  labels:
+    app.kubernetes.io/name: rebuild-talos-vm
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  # An hour after rebuild-docker-vm. See that CronJob for the schedule reasoning.
+  schedule: "0 1 * * 0"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  suspend: false
+  startingDeadlineSeconds: 7200
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: rebuild-talos-vm
+    spec:
+      # 0, for the same reason as rebuild-docker-vm.
+      backoffLimit: 0
+      # Derived from scripts/rebuild-talos-vm.sh. Steps 4 and 5 each wait up to 1800s
+      # after step 3's 3600s, so the worst case adds up to 7200s. Re-derive this when a
+      # step deadline changes.
+      activeDeadlineSeconds: 7500
+      # No ttlSecondsAfterFinished, as in rebuild-docker-vm.
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: rebuild-talos-vm
+        spec:
+          restartPolicy: Never
+          serviceAccountName: vm-rebuilder
+          automountServiceAccountToken: true
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: rebuild
+            image: docker.io/alpine/k8s:1.37.2@sha256:7a82aeefea3d554a43a8676b137f2b88bae6c1fe11c13862b191b3a086cc28c0
+            imagePullPolicy: IfNotPresent
+            command:
+            - /bin/sh
+            # mountPath below plus the script's file name in ../kustomization.yaml.
+            - /etc/scripts/rebuild-talos-vm.sh
+            env:
+            - name: HOME
+              value: /workspace
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 256Mi
+            volumeMounts:
+            - name: scripts
+              mountPath: /etc/scripts
+              readOnly: true
+            - name: workspace
+              mountPath: /workspace
+          volumes:
+          - name: scripts
+            configMap:
+              name: rebuild-talos-vm-scripts
+              defaultMode: 0o555
+          - name: workspace
+            emptyDir:
+              sizeLimit: 64Mi

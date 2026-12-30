@@ -1,0 +1,40 @@
+---
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: StepTemplate
+metadata:
+  name: validate-talos-vm-lifecycle
+spec:
+  try:
+  - description: Assert externalsecret/talos-vm-talosconfig in sandbox-talos
+    assert:
+      bindings:
+      - name: name
+        value: talos-vm-talosconfig
+      - name: namespace
+        value: sandbox-talos
+      file: ../chainsaw/assertions/externalsecret-ready.yaml
+  - description: Assert externalsecret/talos-vm-talosconfig in sandbox-lifecycle
+    assert:
+      bindings:
+      - name: name
+        value: talos-vm-talosconfig
+      - name: namespace
+        value: sandbox-lifecycle
+      file: ../chainsaw/assertions/externalsecret-ready.yaml
+  - description: Lifecycle script ConfigMaps match git byte for byte
+    script:
+      # yamllint disable-line rule:line-length
+      content: ./scripts/assert-scripts-unsubstituted.sh sandbox-talos bootstrap-scripts talos-vm-lifecycle/scripts/bootstrap.sh sandbox-talos reset-scripts talos-vm-lifecycle/scripts/reset.sh sandbox-lifecycle provision-agent-admin-scripts talos-vm-lifecycle/scripts/provision-agent-admin.sh
+  catch:
+  - describe:
+      apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      namespace: sandbox-talos
+  - script:
+      content: kubectl get configmap -n sandbox-talos -o name
+  - describe:
+      apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      namespace: sandbox-lifecycle
+  - script:
+      content: kubectl get configmap -n sandbox-lifecycle -o name

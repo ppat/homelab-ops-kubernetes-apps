@@ -1,0 +1,122 @@
+---
+# Bootstraps etcd on the sandbox node. Scheduled rather than suspended. A run against a
+# healthy cluster is one read-only call, and a VM that comes back unbootstrapped for any
+# reason, a reset included, heals within two hours.
+#
+# The name is a contract. ../vm-rebuild/ triggers this with
+# `kubectl create job --from=cronjob/bootstrap-talos-vm`, and the clusters repo grants the
+# vm-rebuilder identity `cronjobs:get` on this name only.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bootstrap-talos-vm
+  namespace: sandbox-talos
+  labels:
+    app.kubernetes.io/name: bootstrap-talos-vm
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  schedule: "0 */2 * * *"
+  timeZone: Etc/UTC
+  # The Job vm-rebuild creates from this template counts as active, so Forbid also keeps a
+  # scheduled run from starting during a rebuild.
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bootstrap-talos-vm
+    spec:
+      # 0, because vm-rebuild's await_job aborts on any non-zero .status.failed. The script's
+      # deadline loop is the retry.
+      backoffLimit: 0
+      # Must sit above BOOTSTRAP_DEADLINE_SECONDS + 2 x TALOSCTL_TIMEOUT_SECONDS +
+      # RETRY_INTERVAL_SECONDS (1270s) and below vm-rebuild's 1800s await_job timeout, so the
+      # script fails with its own diagnostics before either deadline kills it.
+      activeDeadlineSeconds: 1500
+      # No ttlSecondsAfterFinished, so a run that fails during the unattended weekly rebuild
+      # is still there to read. The history limits do the cleanup.
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: bootstrap-talos-vm
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: bootstrap
+            # Used only as a busybox shell, and nothing runs curl. talosctl comes from the
+            # image volume below. All three CronJobs here share both images.
+            image: docker.io/curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+            imagePullPolicy: IfNotPresent
+            command:
+            - /bin/sh
+            - /etc/scripts/bootstrap.sh
+            env:
+            - name: ENDPOINT
+              value: talos-vm.sandbox-talos.svc.cluster.local
+            # Covers vm-rebuild's cold path of containerDisk pull, first boot and etcd start.
+            - name: BOOTSTRAP_DEADLINE_SECONDS
+              value: "1200"
+            - name: RETRY_INTERVAL_SECONDS
+              value: "10"
+            # Above talosctl's 20s dial deadline, so an unreachable node still reports
+            # talosctl's own error.
+            - name: TALOSCTL_TIMEOUT_SECONDS
+              value: "30"
+            - name: HOME
+              value: /workspace
+            volumeMounts:
+            - name: scripts
+              mountPath: /etc/scripts
+              readOnly: true
+            # The scripts run /opt/talosctl/talosctl. The idempotency test in
+            # ci/test/apps-sandbox/ checks this mount against bootstrap.sh.
+            - name: talosctl-bin
+              mountPath: /opt/talosctl
+              readOnly: true
+            - name: talosconfig
+              mountPath: /etc/talos
+              readOnly: true
+            - name: workspace
+              mountPath: /workspace
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 256Mi
+          volumes:
+          - name: scripts
+            configMap:
+              name: bootstrap-scripts
+              defaultMode: 0o555
+          # An image volume, so the unattended rebuild does not depend on GitHub. That is no
+          # reason to narrow sandbox-talos egress, which the VM itself needs.
+          #
+          # Do not add a Renovate custom-manager marker. The stock kubernetes manager already
+          # bumps tag and digest together, and a version-only manager would move the tag but
+          # keep the old digest.
+          - name: talosctl-bin
+            image:
+              reference: ghcr.io/siderolabs/talosctl:v1.14.6@sha256:4ef662a5e264af865e9d8ce665d0d5b9073c2d08bd7e72bce27d3cce5ae1550a
+              pullPolicy: IfNotPresent
+          - name: talosconfig
+            secret:
+              secretName: talos-vm-talosconfig
+          - name: workspace
+            emptyDir: {}

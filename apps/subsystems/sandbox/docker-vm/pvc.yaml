@@ -1,0 +1,21 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: docker-vm-storage
+  namespace: sandbox-docker
+  labels:
+    app.kubernetes.io/name: docker-vm
+spec:
+  accessModes:
+  - ReadWriteOnce
+  # Not enrolled in Longhorn backups. It holds only regenerable state (images, the
+  # Docker install, logs), and the weekly rebuild (../vm-rebuild/) deletes and
+  # recreates it. That rebuild refuses to run unless this class name ends in -ephemeral.
+  storageClassName: ${sandbox_storage_class}
+  resources:
+    requests:
+      storage: 200Gi
+  # Block, not Filesystem. The guest formats and mounts this device itself (fs_setup in
+  # conf.d/userdata).
+  volumeMode: Block

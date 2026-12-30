@@ -1,0 +1,20 @@
+---
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: StepTemplate
+metadata:
+  name: validate-talos-vm
+spec:
+  try:
+  - description: Assert externalsecret/talos-vm-cloud-init in sandbox-talos
+    assert:
+      bindings:
+      - name: name
+        value: talos-vm-cloud-init
+      - name: namespace
+        value: sandbox-talos
+      file: ../chainsaw/assertions/externalsecret-ready.yaml
+  catch:
+  - describe:
+      apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      namespace: sandbox-talos
