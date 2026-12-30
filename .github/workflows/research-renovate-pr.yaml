@@ -36,13 +36,12 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-26.04
     timeout-minutes: 30
-    # The model's shell sees this token. issues: write is all the comment needs (it uses the issues
-    # comments API), and unlike pull-requests: write it cannot approve, edit or close a pull
-    # request. contents: read means nothing can be pushed.
+    # The model's shell sees this token. contents: read means nothing can be pushed.
+    # pull-requests: write is what creating a comment on a pull request needs (issues: write only
+    # edits an existing one).
     permissions:
       contents: read
-      issues: write
-      pull-requests: read
+      pull-requests: write
     env:
       # renovate: datasource=npm depName=@anthropic-ai/claude-code
       CLAUDE_CODE_VERSION: "2.1.318"
@@ -181,31 +180,30 @@ jobs:
         # Paths that depend on where the runner put things. "./" entries resolve against the
         # settings file's own directory, not the workspace, so these are absolute ("//" marks an
         # absolute path in a permission rule). The settings land in RUNNER_TEMP, which the model
-        # cannot write, so a resumed session cannot be handed settings the model wrote.
+        # cannot write, so a retry cannot be handed settings the model wrote.
         settings="${RUNNER_TEMP}/claude-settings.json"
         jq --arg ws "${GITHUB_WORKSPACE}" --arg tmp "${RUNNER_TEMP}" --arg actions "$(dirname "${RUNNER_TEMP}")/_actions" \
           '.permissions.allow += ["Read(/\($ws)/**)", "Write(/\($ws)/.research/**)", "Edit(/\($ws)/.research/**)"]
           | .sandbox.filesystem.denyWrite += [$tmp, $actions, "\($ws)/.claude"]' \
           ci/scripts/research-renovate-pr/claude-settings.json > "${settings}"
 
-        # A session can end early without failing: the model may emit a tool call as plain text,
-        # which ends the turn. A run is finished only when it has written one of the two files
-        # the prompt asks for. Until then it is resumed with a nudge, within one time budget.
+        # The Stop hook in the settings keeps a session going until one of the two files the
+        # prompt asks for exists (see the README for why sessions end early). This loop is the
+        # backstop for a session that ends anyway, for example by exiting: it retries in a fresh
+        # session, within one time budget. Not resumed: a resumed session replays the context
+        # that broke it and fails again within a turn or two.
         deadline=$((SECONDS + 20 * 60))
         prompt=$(cat ci/scripts/research-renovate-pr/prompt.md)
-        session=""
         for attempt in 1 2 3; do
           remaining=$((deadline - SECONDS))
           ((remaining > 60)) || break
-          resume=()
-          if [[ -n ${session} ]]; then
-            resume=(--resume "${session}")
-            prompt=$(cat ci/scripts/research-renovate-pr/resume.md)
+          if ((attempt > 1)); then
+            prompt=$(printf '%s\n\n%s\n' "$(cat ci/scripts/research-renovate-pr/prompt.md)" "$(cat ci/scripts/research-renovate-pr/retry.md)")
           fi
-          echo "attempt ${attempt}${session:+, resuming ${session}}"
+          echo "attempt ${attempt}"
           # --settings, because print mode ignores the allow rules of an untrusted workspace's own
           # .claude/settings.json, and a CI checkout is never trusted.
-          env "${agent_env[@]}" timeout "${remaining}" claude -p "${prompt}" "${resume[@]}" \
+          env "${agent_env[@]}" timeout "${remaining}" claude -p "${prompt}" \
             --settings "${settings}" --max-turns 80 --output-format json > "${RUNNER_TEMP}/result.json" || true
           # Enough to diagnose a run that wrote nothing: the counts, each denied tool call, and the
           # model's last message.
@@ -213,7 +211,6 @@ jobs:
             (.permission_denials[] | "denied \(.tool_name): \(.tool_input.command // .tool_input.file_path // .tool_input.skill // "" | tostring | .[0:300])"),
             "last message:", (.result // "" | .[0:3000])' "${RUNNER_TEMP}/result.json" || true
           [[ -s .research/comment.md || -s .research/no-report.md ]] && break
-          session=$(jq -r '.session_id // empty' "${RUNNER_TEMP}/result.json" 2> /dev/null || true)
         done
         unset agent_env
 
@@ -240,12 +237,22 @@ jobs:
         fi
 
     # In test mode the marker differs, so a test report is updated in place on every push and never
-    # counts as a real one.
+    # counts as a real one. continue-on-error is a literal true because this composite action
+    # ignores an expression reading `steps` and fails the job anyway. The last step fails a test
+    # run on this step's outcome instead.
     - name: Comment on PR
+      id: comment
       if: ${{ steps.research.outputs.comment != '' }}
-      continue-on-error: ${{ steps.mode.outputs.mode == 'renovate' }}
+      continue-on-error: true
       uses: ppat/homelab-ops-actions/actions/comment-on-pr@b29230f9dbd29c4dd537f3710cb7c81f21f9db24 # v3.6.0
       with:
         message: ${{ steps.research.outputs.comment }}
         message_id: ${{ steps.mode.outputs.mode == 'test' && format('{0}-test', env.MESSAGE_ID) || env.MESSAGE_ID }}
         token: ${{ github.token }}
+
+    - name: Fail the test run
+      if: ${{ steps.mode.outputs.mode == 'test' && steps.comment.outcome == 'failure' }}
+      shell: bash
+      run: |
+        echo "::error::the test run could not comment on the pull request"
+        exit 1
