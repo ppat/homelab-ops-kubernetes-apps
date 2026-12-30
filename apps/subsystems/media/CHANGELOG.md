@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-media-v0.1.1...apps-media-v0.1.2) (2026-12-30)
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **apps-media:** update docker.io/plexinc/pms-docker (1.43.6.11085-d1e52e169 -&gt; 1.43.6.11212-fa660d0cd) ([#4722](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4722)) ([8e0d5c6](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/8e0d5c62775eed861300942d4e6363e191b1d72d))
+* **apps-media:** update ghcr.io/tautulli/tautulli (v2.19.1 -&gt; v2.19.2) ([#4814](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4814)) ([e3f1fec](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/e3f1fec48bb4ce0f1fd4fe05cdcca01f599f45d5))
+
 ## [0.1.1](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-media-v0.1.0...apps-media-v0.1.1) (2026-11-11)
 
 
