@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.37.0](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-observability-core-v0.36.7...infra-observability-core-v0.37.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **infra-observability-core:** update kube-prometheus-stack (94.7.1 -> 96.13.1) ([#4830](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4830))
+* **infra-observability-core:** update grafana (14.9.0 -> 15.7.1) ([#4829](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4829))
+* **infra-observability-core:** update loki (21.6.7 -> 22.8.1) ([#4831](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4831))
+* **infra-observability-core:** update kube-prometheus-stack (92.22.0 -> 94.2.2) ([#4778](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4778))
+
+### ✨ Features
+
+* **infra-observability-core:** update alloy (1.16.1 -&gt; 1.17.0) ([#4767](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4767)) ([cfa5093](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/cfa5093cc5feffa199f4f0e5b7252bb9f46e00a6))
+* **infra-observability-core:** update grafana (14.5.1 -&gt; 14.9.0) ([#4756](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4756)) ([073341f](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/073341f6094d082d76948d865cfff571375af1fb))
+* **infra-observability-core:** update grafana (14.9.0 -&gt; 15.7.1) ([#4829](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4829)) ([f24b3c8](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/f24b3c8dfb202b0222d5b4bcb958f8092ea6ef88))
+* **infra-observability-core:** update kube-prometheus-stack (92.22.0 -&gt; 94.2.2) ([#4778](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4778)) ([94ce687](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/94ce68782cb6bee795c02a03d88628fb6cfce1ad))
+* **infra-observability-core:** update kube-prometheus-stack (94.2.2 -&gt; 94.7.1) ([#4801](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4801)) ([6c3f84a](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/6c3f84a6d7b68f5cd8efc7e7d1861f36a0031e56))
+* **infra-observability-core:** update kube-prometheus-stack (94.7.1 -&gt; 96.13.1) ([#4830](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4830)) ([7b650b3](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/7b650b3b00a00c2fa322d675e58bf4e98e9e2118))
+* **infra-observability-core:** update loki (21.5.1 -&gt; 21.6.7) ([#4712](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4712)) ([43b4575](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/43b45754f474cce98293b8f6c7b83c475d2c47b6))
+* **infra-observability-core:** update loki (21.6.7 -&gt; 22.8.1) ([#4831](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4831)) ([ed09d4a](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/ed09d4a8ae1a2c546a14aca477666c5269e031be))
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **infra-observability-core:** update alloy (1.16.0 -&gt; 1.16.1) ([#4744](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4744)) ([3cd39f4](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/3cd39f4263df5b38da06ab8a6dd5efcba3f16515))
+
 ## [0.36.7](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-observability-core-v0.36.6...infra-observability-core-v0.36.7) (2026-12-06)
 
 
