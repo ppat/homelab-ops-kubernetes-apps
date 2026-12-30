@@ -27,7 +27,7 @@ spec:
         env:
         - name: TZ
           value: US/Eastern
-        image: ghcr.io/home-operations/home-assistant:2026.11.2@sha256:28ae630554f1f2dd43ecbdecad9d974f09f02b17a0a769a290ceec094ec427dc
+        image: ghcr.io/home-operations/home-assistant:2026.12.4@sha256:1888e29a893b578dd3a2dc7ec9a01672f9a5b6cf59adeb4186a50be21b7e3e74
         imagePullPolicy: IfNotPresent
         livenessProbe:
           httpGet:
