@@ -24,7 +24,7 @@ spec:
         env:
         - name: LOKI_URL
           value: ${syslogng_loki_url:=loki.logging.svc.cluster.local:9095}
-        image: docker.io/balabit/syslog-ng:4.13.0@sha256:97e917eb004b461c4faa1ea4e1fde85eb4c80037a65f77ca27cede6a587a9127
+        image: docker.io/balabit/syslog-ng:4.13.1@sha256:eb44603c9cf5c85396d98009ae3ea27b8e203b8d07f1e95891e101a3cab26654
         imagePullPolicy: IfNotPresent
         livenessProbe:
           tcpSocket:
