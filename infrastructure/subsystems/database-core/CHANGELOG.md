@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.9](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-database-core-v0.1.8...infra-database-core-v0.1.9) (2026-12-30)
+
+
+### ✨ Features
+
+* **infra-database-core:** update cloudnative-pg (0.29.2 -&gt; 0.30.0) ([#4757](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4757)) ([e3842ed](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/e3842ed49336958a16dc77ea7f2d7a7e6b89fc41))
+
 ## [0.1.8](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-database-core-v0.1.7...infra-database-core-v0.1.8) (2026-11-19)
 
 
