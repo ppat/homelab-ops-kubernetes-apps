@@ -1,7 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "configMigration": true,
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "description": [
     "Do not extend ':ignoreModulesAndTests', even via 'config:recommended' or",
     "'config:best-practices': it ignores '**/test/**', and the chainsaw fixtures under ci/test/",
