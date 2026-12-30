@@ -10,7 +10,13 @@
     "prefixes are unaffected.",
     "Extended after github>ppat/renovate-presets:kubernetes to override it: that preset sets",
     "separateMinorPatch true for flux2/kubernetes/kubectl/kindest; module directories want the",
-    "opposite, outside subsystem paths the preset's value stands."
+    "opposite, outside subsystem paths the preset's value stands.",
+    "Each chainsaw suite under ci/test/ takes the separation of the modules it tests, and",
+    "ci/test/fixtures/ (every fixture is a slice of an infra module) takes the infra rule. The",
+    "suites pin the same images the modules run (see renovate.json), and separation that differs",
+    "by path splits one image's update into a different version per path, each on a pull request",
+    "that can be merged or closed on its own. ci/test/chainsaw/ and ci/test/assertion-semantics/",
+    "are shared harness, a copy of no module, so they keep the defaults."
   ],
   "packageRules": [
     {
@@ -23,7 +29,8 @@
       ],
       "matchFileNames": [
         "apps/subsystems/**",
-        "infrastructure/bootstrap/crds/**"
+        "infrastructure/bootstrap/crds/**",
+        "ci/test/apps-*/**"
       ],
       "separateMajorMinor": true,
       "separateMinorPatch": false,
@@ -38,7 +45,9 @@
         "hop the vendor does not support. One pull request per minor keeps the path takeable."
       ],
       "matchFileNames": [
-        "infrastructure/subsystems/**"
+        "infrastructure/subsystems/**",
+        "ci/test/infra-*/**",
+        "ci/test/fixtures/**"
       ],
       "separateMajorMinor": true,
       "separateMinorPatch": false,
