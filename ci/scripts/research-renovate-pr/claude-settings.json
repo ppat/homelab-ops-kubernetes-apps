@@ -33,5 +33,17 @@
     "DISABLE_AUTOUPDATER": "1",
     "DISABLE_TELEMETRY": "1",
     "DISABLE_ERROR_REPORTING": "1"
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -s .research/comment.md || test -s .research/no-report.md || { echo 'Not finished: neither .research/comment.md nor .research/no-report.md exists. If your last message was a tool call written as text, it did not run. Continue the task and finish by writing one of those files.' >&2; exit 2; }"
+          }
+        ]
+      }
+    ]
   }
 }
