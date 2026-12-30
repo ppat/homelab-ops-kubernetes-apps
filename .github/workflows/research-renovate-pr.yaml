@@ -75,8 +75,8 @@ jobs:
               --jq "[.[] | select(.body | contains(\"<!-- pr-comment-id: ${MESSAGE_ID} -->\"))] | length" | jq -s add)
             [[ ${found} == 0 ]] && mode="renovate"
           fi
-        elif gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename' \
-            | grep -qE '^(\.github/workflows/research-renovate-pr\.yaml|ci/scripts/research-renovate-pr/|\.claude/skills/research-version-changes/)'; then
+        elif grep -qE '^(\.github/workflows/research-renovate-pr\.yaml|ci/scripts/research-renovate-pr/|\.claude/skills/research-version-changes/)' \
+            < <(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename'); then
           mode="test"
         fi
         echo "mode=${mode}" | tee -a "${GITHUB_OUTPUT}"
