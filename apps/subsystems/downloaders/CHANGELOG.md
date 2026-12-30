@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.7.0](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-downloaders-v0.6.4...apps-downloaders-v0.7.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **apps-downloaders:** update ghcr.io/linuxserver/prowlarr (2.7.0 -> 3.2.1) ([#4828](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4828))
+
+### ✨ Features
+
+* **apps-downloaders:** update ghcr.io/autobrr/autobrr (v1.90.0 -&gt; v1.94.0) ([#4818](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4818)) ([44d6182](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/44d61823d1cbeb80decc3ee411ac99dfaa9213d6))
+* **apps-downloaders:** update ghcr.io/autobrr/qui (v1.35.0 -&gt; v1.40.0) ([#4819](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4819)) ([1fe08f2](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/1fe08f2f772a54faad7b5215a9aba12f0bc5f61b))
+* **apps-downloaders:** update ghcr.io/linuxserver/prowlarr (2.7.0 -&gt; 3.2.1) ([#4828](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4828)) ([108d7c5](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/108d7c54b4be6e36c71f2a2d3a9a7039b2afde5e))
+* **apps-downloaders:** update ghcr.io/linuxserver/sabnzbd (5.1.3 -&gt; 5.2.0) ([#4821](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4821)) ([0b24d57](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/0b24d57d7e14e0954c9d7daca61dc613a83de742))
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **apps-downloaders:** update digest ghcr.io/linuxserver/bazarr (80949d7 -&gt; 492fc71) ([#4839](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4839)) ([81bfdcb](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/81bfdcb0784026ddad66709ef79cdc83bbf34c24))
+* **apps-downloaders:** update digest ghcr.io/linuxserver/lidarr (c428534 -&gt; bf97a09) ([#4841](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4841)) ([9fadabd](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/9fadabd49647014b1b9c0475931c069b4462cc89))
+* **apps-downloaders:** update digest ghcr.io/linuxserver/prowlarr (e89b1e7 -&gt; 1e7ebf8) ([#4845](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4845)) ([587a094](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/587a094849f5db3a3ed04ef323567ff5b95bb789))
+* **apps-downloaders:** update docker.io/qmcgaw/gluetun (v3.41.3 -&gt; v3.41.4) ([#4780](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4780)) ([16a6802](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/16a68024c3ea74e494cb8290ad4d564a7ab8d528))
+* **apps-downloaders:** update ghcr.io/home-operations/qbittorrent (5.3.0 -&gt; 5.3.2) ([#4812](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4812)) ([7b318d9](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/7b318d9c0137083fed1eebe3e033e23aae426534))
+* **apps-downloaders:** update ghcr.io/linuxserver/bazarr (1.6.2 -&gt; 1.6.3) ([#4813](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4813)) ([b38a6aa](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/b38a6aa556c4bda3e99202e5f718960be5fd99a3))
+* **apps-downloaders:** update ghcr.io/linuxserver/sabnzbd (5.2.0 -&gt; 5.2.1) ([#4846](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4846)) ([228f08a](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/228f08a1cb5ba58c78feaebc727da33eb26dd220))
+
 ## [0.6.4](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-downloaders-v0.6.3...apps-downloaders-v0.6.4) (2026-12-01)
 
 
