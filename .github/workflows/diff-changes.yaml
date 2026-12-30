@@ -104,7 +104,7 @@ jobs:
     steps:
     - name: Flux Diff
       id: flux-diff
-      uses: ppat/homelab-ops-actions/actions/flux-diff@e6a0d519f5f69931cfb61b4d252d48514317c6dc # v3.5.0
+      uses: ppat/homelab-ops-actions/actions/flux-diff@e692f2d35c489bf699fc23e5d9b5d09991746b7c # fix/flux-diff-krmignore
       with:
         log_level: DEBUG
         # One run renders the whole graph, so `all` reports Kustomization and Helm output

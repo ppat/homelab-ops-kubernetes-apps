@@ -13,7 +13,7 @@ spec:
     createNamespace: false
     remediation:
       retries: 3
-  interval: 15m0s
+  interval: 17m0s
   releaseName: litellm
   targetNamespace: ai
   upgrade:
