@@ -60,7 +60,7 @@ repos:
     - 'commitlint-plugin-function-rules@5.0.1'
     args: ['--verbose']
 - repo: https://github.com/ppat/validate-kubernetes-manifests
-  rev: v0.1.14
+  rev: v0.1.15
   hooks:
   - id: validate-k8s
     args:
