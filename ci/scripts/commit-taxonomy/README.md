@@ -159,10 +159,15 @@ without disabling them, so this condition is what decides whether `!` appears on
 repo.
 
 The same guard tests **falsiness**, which is why an empty-string prefix is Renovate's only spelling
-for "no prefix" and why `resolveCell` treats `''` and `null` identically. `.github/renovate/
-override-breaking-changes.json` relies on that to take the marker back off internal surfaces; a
-resolver that modelled `''` as a literal prefix would render a header with a leading space and no
-type at all.
+for "no prefix" and why `resolveCell` treats `''` and `null` identically. A resolver that modelled
+`''` as a literal prefix would render a header with a leading space and no type at all.
+
+The preset's major-rule prefix withholds `!` with
+`{{#unless (or (equals semanticCommitType 'chore') (equals (lookup (split semanticCommitScope '-') 0) 'internal'))}}`.
+Renovate evaluates that on the prefix pass, **before** a scope that is itself a template is rendered,
+so the scope half reads the raw scope string. `resolveCell` therefore passes the raw scope
+(`rawSemanticCommitScope`) alongside the resolved one. Feeding it the resolved scope would treat a
+templated scope that renders `internal-*` as unmarked, which is not what Renovate emits.
 
 ### 5. Judgement
 
@@ -190,8 +195,8 @@ The injections cover each stage independently:
 | Occupancy → lint | the scope assigned to that manifest rewritten off-enum | those cells being enumerated but never resolved or linted |
 | Occupancy | an assertion that a pinned preset ref yields `renovate-config` cells at all | the manager that moves the shared-preset pin going unmodelled, so the pin-bump PR's own header is never checked |
 | Occupancy → lint | the `renovate` scope on those cells rewritten off-enum | those cells being enumerated but never resolved or linted |
-| Templates | the breaking-marker prefix must render `chore(github-actions)!:` and `feat!:` | a template that silently rendered nothing, making every marker verdict vacuous |
-| Templates → lint | the local rule that strips the marker from internal surfaces removed, over every occupied cell it applies to; each cell whose header it changes must render an internal-scope `!` that commitlint rejects, and at least one such cell must exist | the marker reaching an internal scope unseen; and a probe going blind when the shared preset takes a cell over (it renders the github-actions and pre-commit managers unmarked itself), or the strip going dead without anyone re-deciding it |
+| Templates | the preset's real major-rule prefix, read from the closure, must render `chore(github-actions):`, `feat!:`, `feat(internal-dependencies):`, `feat(infra-storage-core)!:` from a templated scope, and `feat(internal-dependencies)!:` when that scope is itself a template | a template that silently rendered nothing or never withheld the marker, making every marker verdict vacuous; and the raw-scope semantics drifting from Renovate's |
+| Templates → lint | the preset's major rule made to mark every major, over every occupied cell; each cell whose header changes must render an internal-surface `!` that commitlint rejects, and at least one such cell must exist | the marker reaching an internal scope unseen if the preset's condition regressed; and the condition going dead here without anyone re-deciding this pair |
 | Templates | an unimplemented handlebars construct | the resolver rendering a guess instead of failing |
 
 **When you add modelling, add an injection for it.** The occupancy pair above is the pattern to copy:
@@ -251,9 +256,10 @@ prefix wins either way. Rehearsed at the old pin the closure was clean; rehearse
 **stopped on the unimplemented template**, which was the correct answer rather than a bug in the
 rehearsal. Implementing the template turned the stop into a list: 20 headers of the form
 `chore(github-actions)!:` / `chore(internal-dependencies)!:`, every one on an internal surface, every
-one rejected by commitlint because `!` is release-operative and those scopes ship nothing. The fix
-was a local rule in `.github/renovate/override-breaking-changes.json` that unsets the prefix on those
-paths; the enum did not have to move at all.
+one rejected by commitlint because `!` is release-operative and those scopes ship nothing. The enum
+did not have to move at all. The marker on internal surfaces was a preset bug, and the preset now
+withholds it from `chore` and `internal-*` headers itself (ppat/renovate-presets#189), so no local
+rule carries it.
 
 Two properties of that episode are worth carrying forward:
 

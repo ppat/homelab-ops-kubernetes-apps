@@ -37,26 +37,6 @@
         "minor"
       ],
       "commitMessagePrefix": "feat({{semanticCommitScope}})!:"
-    },
-    {
-      "description": [
-        "The shared preset marks majors '!'; here that renders chore(internal-dependencies)!: and",
-        "chore(renovate)!:, which commitlint rejects: '!' cuts a release, and these surfaces ship",
-        "nothing. The preset already leaves the github-actions and pre-commit managers unmarked;",
-        "this rule carries the rest (custom.regex tools in workflows, npm/bun, the preset pin).",
-        "'' is the UNSET spelling: Renovate's guard tests falsiness, so the plain semantic header",
-        "returns.",
-        "No matchUpdateTypes: the strip follows the marker if the preset moves it.",
-        "components/** and ci/test/** stay marked: majors there reach shipped modules."
-      ],
-      "matchFileNames": [
-        ".github/renovate.json",
-        ".github/renovate/**",
-        ".github/workflows/**",
-        ".pre-commit-config.yaml",
-        "package.json"
-      ],
-      "commitMessagePrefix": ""
     }
   ]
 }

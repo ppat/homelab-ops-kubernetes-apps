@@ -110,10 +110,10 @@ read-before-merging signal for the clusters that consume these modules — use i
 Breaking is a claim about the *operator's* obligations (a required values change, a manual migration,
 a CRD replacement), not about the size of the diff. Some dependencies are known to break on minors;
 the Renovate overrides hand-build `!` headers for those paths — that is the overrides doing their job,
-not noise to clean up. The overrides work in both directions: the shared preset attaches `!` to every
-major, and `.github/renovate/override-breaking-changes.json` takes it back off the internal surfaces
-(`github-actions`, `internal-dependencies`, `renovate`), where a `!` would cut a release for a scope
-that ships nothing. A bot `!` is applied structurally — nothing reads the release notes — so it means
+not noise to clean up. The shared preset attaches `!` to every major except one whose header is a
+`chore` type or an `internal-*` scope, which keeps it off the internal surfaces (`github-actions`,
+`internal-dependencies`, `renovate`), where a `!` would cut a release for a scope that ships nothing.
+Do not add a local rule to strip it there; a stray `!` on an internal surface is a preset bug. A bot `!` is applied structurally — nothing reads the release notes — so it means
 "a human should read this before it reaches a cluster", not "this is known to break".
 
 ## Version schemes that are not semver
