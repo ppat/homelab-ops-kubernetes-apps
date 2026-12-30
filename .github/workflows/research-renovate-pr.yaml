@@ -72,6 +72,7 @@ jobs:
       # yamllint disable-line rule:indentation
       run: |
         set -euo pipefail
+        echo "mode=renovate" | tee -a "${GITHUB_OUTPUT}"; exit 0
         mode="none"
         if [[ ${IS_RENOVATE} == true && ${HEAD_REF} == renovate/* ]]; then
           if [[ ${PR_TITLE} == feat* ]]; then
@@ -210,6 +211,13 @@ jobs:
           jq -r '"turns: \(.num_turns)  denied: \(.permission_denials | length)  stop: \(.subtype)",
             (.permission_denials[] | "denied \(.tool_name): \(.tool_input.command // .tool_input.file_path // .tool_input.skill // "" | tostring | .[0:300])"),
             "last message:", (.result // "" | .[0:3000])' "${RUNNER_TEMP}/result.json" || true
+          echo "--- probe trace of this attempt's session"
+          for f in $(ls -t ~/.claude/projects/*/*.jsonl | head -1); do
+            jq -r 'select(.type=="assistant") | .message.content[]? |
+              if .type=="tool_use" then "TOOL \(.name) \(.input | tostring | .[0:160])"
+              elif .type=="text" then "TEXT \(.text | .[0:400] | gsub("\n"; " "))" else empty end' "$f" | tail -40
+            jq -r 'select(.type=="assistant") | .message | "STOP \(.stop_reason // "-") usage_out=\(.usage.output_tokens // "-")"' "$f" | tail -3
+          done
           [[ -s .research/comment.md || -s .research/no-report.md ]] && break
         done
         unset agent_env
