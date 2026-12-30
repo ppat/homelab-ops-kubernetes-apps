@@ -46,7 +46,7 @@ spec:
       # `nats-server --config /etc/nats/nats-server.conf`, which is why the ConfigMap is
       # mounted at exactly that path below rather than an arbitrary one.
       - name: nats
-        image: docker.io/library/nats:2.14.6-alpine@sha256:ad7a43eb7e3337c3c38ce5d784d1461791f95f730f252d2b25eee699752a0ca3
+        image: docker.io/library/nats:2.15.4-alpine@sha256:fa092d225d8f01cf6a2e8dd0cb51f2dc9457a4cabc47996c18eb1c0bd79aa523
         env:
         - name: NATS_SYSADMIN_PASSWORD_HASH
           valueFrom:
