@@ -35,11 +35,14 @@ jobs:
   research:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    # Read the repository, comment on the pull request, nothing else.
+    timeout-minutes: 30
+    # The model's shell sees this token. issues: write is all the comment needs (it uses the issues
+    # comments API), and unlike pull-requests: write it cannot approve, edit or close a pull
+    # request. contents: read means nothing can be pushed.
     permissions:
       contents: read
-      pull-requests: write
+      issues: write
+      pull-requests: read
     env:
       # renovate: datasource=npm depName=@anthropic-ai/claude-code
       CLAUDE_CODE_VERSION: "2.1.318"
@@ -78,7 +81,7 @@ jobs:
             [[ ${found} == 0 ]] && mode="renovate"
           fi
         elif grep -qE '^(\.github/workflows/research-renovate-pr\.yaml|ci/scripts/research-renovate-pr/|\.claude/skills/research-version-changes/)' \
-            < <(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename'); then
+            <<< "$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename')"; then
           mode="test"
         fi
         echo "mode=${mode}" | tee -a "${GITHUB_OUTPUT}"
@@ -110,31 +113,21 @@ jobs:
           yq = "${{ env.YQ_VERSION }}"
           claude = "${{ env.CLAUDE_CODE_VERSION }}"
 
-    # The model, its provider and their settings live only in this secret, as NAME=VALUE lines.
-    # Every value is masked before anything can print it.
-    - name: Load agent configuration
-      id: config
+    # The Bash sandbox needs bubblewrap, which the runner image ships, and socat, which it does not.
+    - name: Install sandbox dependencies
+      id: sandbox
       if: ${{ steps.tools.outcome == 'success' }}
       continue-on-error: ${{ steps.mode.outputs.mode == 'renovate' }}
       shell: bash
-      env:
-        AGENT_ENV: ${{ secrets.RESEARCH_AGENT_ENV }}
       # yamllint disable-line rule:indentation
       run: |
         set -euo pipefail
-        [[ -n ${AGENT_ENV} ]] || { echo "::error::RESEARCH_AGENT_ENV is not set"; exit 1; }
-        while IFS= read -r line || [[ -n ${line} ]]; do
-          [[ -z ${line// } || ${line} == \#* ]] && continue
-          name=${line%%=*}
-          value=${line#*=}
-          [[ ${name} =~ ^[A-Z_][A-Z0-9_]*$ && ${line} == *=* ]] || { echo "::error::RESEARCH_AGENT_ENV has a malformed line"; exit 1; }
-          [[ -n ${value} ]] && echo "::add-mask::${value}"
-          printf '%s=%s\n' "${name}" "${value}" >> "${GITHUB_ENV}"
-        done <<< "${AGENT_ENV}"
+        sudo apt-get install -y -qq socat > /dev/null
+        command -v bwrap socat
 
     - name: Research
       id: research
-      if: ${{ steps.config.outcome == 'success' }}
+      if: ${{ steps.sandbox.outcome == 'success' }}
       continue-on-error: ${{ steps.mode.outputs.mode == 'renovate' }}
       shell: bash
       env:
@@ -143,9 +136,33 @@ jobs:
         PR_BODY: ${{ github.event.pull_request.body }}
         GH_TOKEN: ${{ github.token }}
         GITHUB_TOKEN: ${{ github.token }}
+        # Strips the endpoint credential from every Bash command's environment, runs Bash in its
+        # own PID namespace so the parent's /proc/<pid>/environ is out of reach, and makes Claude
+        # Code refuse to run Bash outside the sandbox.
+        CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+        # The sandbox makes ~/.config read-only, so helm keeps its state under /tmp.
+        HELM_CACHE_HOME: /tmp/research-helm/cache
+        HELM_CONFIG_HOME: /tmp/research-helm/config
+        HELM_DATA_HOME: /tmp/research-helm/data
+        # The model, its provider and their settings live only in this secret, as NAME=VALUE
+        # lines. They reach the claude process alone: never GITHUB_ENV, where later steps of this
+        # job would inherit them, and never a file.
+        AGENT_ENV: ${{ secrets.RESEARCH_AGENT_ENV }}
       # yamllint disable-line rule:indentation
       run: |
         set -euo pipefail
+        [[ -n ${AGENT_ENV} ]] || { echo "::error::RESEARCH_AGENT_ENV is not set"; exit 1; }
+        agent_env=()
+        while IFS= read -r line || [[ -n ${line} ]]; do
+          [[ -z ${line// } || ${line} == \#* ]] && continue
+          name=${line%%=*}
+          value=${line#*=}
+          [[ ${name} =~ ^[A-Z_][A-Z0-9_]*$ && ${line} == *=* ]] || { echo "::error::RESEARCH_AGENT_ENV has a malformed line"; exit 1; }
+          [[ -n ${value} ]] && echo "::add-mask::${value}"
+          agent_env+=("${name}=${value}")
+        done <<< "${AGENT_ENV}"
+        unset AGENT_ENV
+
         mkdir -p .research
         if [[ ${MODE} == test ]]; then
           # The fixture's bump, with infrastructure/ and apps/ as they were at its TO, and this pull
@@ -160,21 +177,55 @@ jobs:
           git diff "${BASE_SHA}" HEAD -- infrastructure/ apps/ > .research/pr.diff
           printf '%s\n' "${PR_BODY}" > .research/pr-body.md
         fi
-        # --settings, because print mode ignores the allow rules of an untrusted workspace's own
-        # .claude/settings.json, and a CI checkout is never trusted.
-        claude -p "$(cat ci/scripts/research-renovate-pr/prompt.md)" \
-          --settings ci/scripts/research-renovate-pr/claude-settings.json \
-          --max-turns 80 --output-format json > "${RUNNER_TEMP}/result.json"
-        # Enough to diagnose a run that wrote nothing: the counts, each denied tool call, and the
-        # model's last message.
-        jq -r '"turns: \(.num_turns)  denied: \(.permission_denials | length)  stop: \(.subtype)",
-          (.permission_denials[] | "denied \(.tool_name): \(.tool_input.command // .tool_input.file_path // .tool_input.skill // "" | tostring | .[0:300])"),
-          "last message:", (.result // "" | .[0:3000])' "${RUNNER_TEMP}/result.json"
+
+        # Paths that depend on where the runner put things. "./" entries resolve against the
+        # settings file's own directory, not the workspace, so these are absolute ("//" marks an
+        # absolute path in a permission rule). The settings land in RUNNER_TEMP, which the model
+        # cannot write, so a resumed session cannot be handed settings the model wrote.
+        settings="${RUNNER_TEMP}/claude-settings.json"
+        jq --arg ws "${GITHUB_WORKSPACE}" --arg tmp "${RUNNER_TEMP}" --arg actions "$(dirname "${RUNNER_TEMP}")/_actions" \
+          '.permissions.allow += ["Read(/\($ws)/**)", "Write(/\($ws)/.research/**)", "Edit(/\($ws)/.research/**)"]
+          | .sandbox.filesystem.denyWrite += [$tmp, $actions, "\($ws)/.claude"]' \
+          ci/scripts/research-renovate-pr/claude-settings.json > "${settings}"
+
+        # A session can end early without failing: the model may emit a tool call as plain text,
+        # which ends the turn. A run is finished only when it has written one of the two files
+        # the prompt asks for. Until then it is resumed with a nudge, within one time budget.
+        deadline=$((SECONDS + 20 * 60))
+        prompt=$(cat ci/scripts/research-renovate-pr/prompt.md)
+        session=""
+        for attempt in 1 2 3; do
+          remaining=$((deadline - SECONDS))
+          ((remaining > 60)) || break
+          resume=()
+          if [[ -n ${session} ]]; then
+            resume=(--resume "${session}")
+            prompt=$(cat ci/scripts/research-renovate-pr/resume.md)
+          fi
+          echo "attempt ${attempt}${session:+, resuming ${session}}"
+          # --settings, because print mode ignores the allow rules of an untrusted workspace's own
+          # .claude/settings.json, and a CI checkout is never trusted.
+          env "${agent_env[@]}" timeout "${remaining}" claude -p "${prompt}" "${resume[@]}" \
+            --settings "${settings}" --max-turns 80 --output-format json > "${RUNNER_TEMP}/result.json" || true
+          # Enough to diagnose a run that wrote nothing: the counts, each denied tool call, and the
+          # model's last message.
+          jq -r '"turns: \(.num_turns)  denied: \(.permission_denials | length)  stop: \(.subtype)",
+            (.permission_denials[] | "denied \(.tool_name): \(.tool_input.command // .tool_input.file_path // .tool_input.skill // "" | tostring | .[0:300])"),
+            "last message:", (.result // "" | .[0:3000])' "${RUNNER_TEMP}/result.json" || true
+          [[ -s .research/comment.md || -s .research/no-report.md ]] && break
+          session=$(jq -r '.session_id // empty' "${RUNNER_TEMP}/result.json" 2> /dev/null || true)
+        done
+        unset agent_env
+
+        if [[ -s .research/no-report.md && ! -s .research/comment.md ]]; then
+          { echo "No report: "; cat .research/no-report.md; } | tee -a "${GITHUB_STEP_SUMMARY}"
+        fi
         if [[ ! -s .research/comment.md ]]; then
           if [[ ${MODE} == test ]]; then
             echo "::error::the test run wrote no report"
             exit 1
           fi
+          [[ -s .research/no-report.md ]] || echo "::warning::the research run finished without a report or a reason for none"
         else
           cat .research/comment.md >> "${GITHUB_STEP_SUMMARY}"
           if [[ ${MODE} == test ]]; then
@@ -182,8 +233,10 @@ jobs:
             # would otherwise run into it.
             printf '\n\n<sub>Test run on the fixture #%s, because this pull request changes the research workflow or skill.</sub>\n' "${FIXTURE_PR}" >> .research/comment.md
           fi
+          # The echo after cat: a report not ending in a newline would otherwise put the delimiter on
+          # its last line, and GitHub would reject the output for a missing delimiter.
           delimiter="EOF_$(openssl rand -hex 16)"
-          { echo "comment<<${delimiter}"; cat .research/comment.md; echo "${delimiter}"; } >> "${GITHUB_OUTPUT}"
+          { echo "comment<<${delimiter}"; cat .research/comment.md; echo; echo "${delimiter}"; } >> "${GITHUB_OUTPUT}"
         fi
 
     # In test mode the marker differs, so a test report is updated in place on every push and never
