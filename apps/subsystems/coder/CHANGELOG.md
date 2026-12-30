@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.5](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-coder-v0.2.4...apps-coder-v0.2.5) (2026-12-30)
+
+
+### ✨ Features
+
+* **apps-coder:** update coder (2.38.11 -&gt; 2.39.5) ([#4725](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4725)) ([a4ad2de](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/a4ad2de4f4599bd292e7be1ccf329a455101d13c))
+
 ## [0.2.4](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-coder-v0.2.3...apps-coder-v0.2.4) (2026-12-04)
 
 
