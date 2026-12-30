@@ -40,8 +40,10 @@
     },
     {
       "description": [
-        "The shared preset marks every major '!'; here that renders chore(github-actions)!:, which",
-        "commitlint rejects: '!' cuts a release, and these surfaces ship nothing.",
+        "The shared preset marks majors '!'; here that renders chore(internal-dependencies)!: and",
+        "chore(renovate)!:, which commitlint rejects: '!' cuts a release, and these surfaces ship",
+        "nothing. The preset already leaves the github-actions and pre-commit managers unmarked;",
+        "this rule carries the rest (custom.regex tools in workflows, npm/bun, the preset pin).",
         "'' is the UNSET spelling: Renovate's guard tests falsiness, so the plain semantic header",
         "returns.",
         "No matchUpdateTypes: the strip follows the marker if the preset moves it.",

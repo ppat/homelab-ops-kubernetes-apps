@@ -191,7 +191,7 @@ The injections cover each stage independently:
 | Occupancy | an assertion that a pinned preset ref yields `renovate-config` cells at all | the manager that moves the shared-preset pin going unmodelled, so the pin-bump PR's own header is never checked |
 | Occupancy → lint | the `renovate` scope on those cells rewritten off-enum | those cells being enumerated but never resolved or linted |
 | Templates | the breaking-marker prefix must render `chore(github-actions)!:` and `feat!:` | a template that silently rendered nothing, making every marker verdict vacuous |
-| Templates → lint | the local rule that strips the marker from internal surfaces removed | the marker reaching an internal scope, which commitlint must reject |
+| Templates → lint | the local rule that strips the marker from internal surfaces removed, over every occupied cell it applies to; each cell whose header it changes must render an internal-scope `!` that commitlint rejects, and at least one such cell must exist | the marker reaching an internal scope unseen; and a probe going blind when the shared preset takes a cell over (it renders the github-actions and pre-commit managers unmarked itself), or the strip going dead without anyone re-deciding it |
 | Templates | an unimplemented handlebars construct | the resolver rendering a guess instead of failing |
 
 **When you add modelling, add an injection for it.** The occupancy pair above is the pattern to copy:
