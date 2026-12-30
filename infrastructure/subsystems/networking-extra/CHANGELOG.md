@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.2](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-networking-extra-v0.4.1...infra-networking-extra-v0.4.2) (2026-12-30)
+
+
+### ✨ Features
+
+* **infra-networking-extra:** update tailscale-operator (1.104.7 -&gt; 1.106.6) ([#4738](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4738)) ([8503ed5](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/8503ed5bc2222ec2e82c5a2492b6219ec1676787))
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **infra-networking-extra:** update docker.io/madnuttah/unbound (1.26.2-0 -&gt; 1.26.3-0) ([#4739](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4739)) ([4ab6bda](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/4ab6bda13bd56d80effd918319efb9b5f4861c43))
+
 ## [0.4.1](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-networking-extra-v0.4.0...infra-networking-extra-v0.4.1) (2026-12-04)
 
 

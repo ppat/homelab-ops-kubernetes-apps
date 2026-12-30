@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.16.0](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-networking-core-v0.15.2...infra-networking-core-v0.16.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **infra-networking-core:** update traefik (42.4.3 -> 43.0.0) ([#4773](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4773))
+
+### ✨ Features
+
+* **infra-networking-core:** update traefik (42.4.3 -&gt; 43.0.0) ([#4773](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4773)) ([6a782ad](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/6a782ad7f9ce5891e3fe788de78021bc085c6e54))
+* **infra-networking-core:** update traefik (43.0.0 -&gt; 43.3.1) ([#4796](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4796)) ([1fd3acb](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/1fd3acb4b7151195063db5e06fcf68295fe6e8fc))
+* **infra-networking-core:** update traefik (43.3.1 -&gt; 43.4.0) ([#4825](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4825)) ([dcf0e69](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/dcf0e694a2fb5f20fe18d09daadcd357fcb225d1))
+
 ## [0.15.2](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-networking-core-v0.15.1...infra-networking-core-v0.15.2) (2026-12-04)
 
 

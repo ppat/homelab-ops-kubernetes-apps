@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.5](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-home-automation-v0.4.4...apps-home-automation-v0.4.5) (2026-12-30)
+
+
+### ✨ Features
+
+* **apps-home-automation:** update ghcr.io/coder/code-server (4.145.2 -&gt; 4.151.0) ([#4822](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4822)) ([21a4903](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/21a490343fe639288d58506fcf216fbfdcc1aafd))
+* **apps-home-automation:** update ghcr.io/home-operations/home-assistant (2026.11.2 -&gt; 2026.12.4) ([#4823](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4823)) ([b8670e2](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/b8670e2b5a986b6dd55b835bcd77aed243ba2e06))
+* **apps-home-automation:** update rhasspy/wyoming-whisper (3.9.1 -&gt; 3.13.0) ([#4740](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4740)) ([96ea439](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/96ea439a580a4ac430bb6b40381d9a1ee17086ae))
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **apps-home-automation:** update rhasspy/wyoming-piper (2.5.4 -&gt; 2.5.7) ([#4729](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4729)) ([1d8e280](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/1d8e2806de1fe3f135318293d1e420b21fde1a7b))
+
 ## [0.4.4](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-home-automation-v0.4.3...apps-home-automation-v0.4.4) (2026-12-01)
 
 

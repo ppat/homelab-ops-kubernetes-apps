@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-harbor-v0.1.0...apps-harbor-v0.1.1) (2026-12-30)
+
+
+### ✨ Features
+
+* **apps-harbor:** update harbor (1.19.4 -&gt; 1.20.0) ([#4733](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4733)) ([bafec7f](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/bafec7f1d629eac910ebd8ec87fa572ddf9c76b7))
+
 ## [0.1.0](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-harbor-v0.0.21...apps-harbor-v0.1.0) (2026-11-09)
 
 
