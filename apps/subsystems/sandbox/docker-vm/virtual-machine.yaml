@@ -25,10 +25,10 @@ spec:
         cpu:
           # A starting point, not sized from a measured workload. CPU is burst-only by
           # design, so no CPU request or limit is set.
-          cores: 4
+          cores: ${sandbox_docker_vm_cores:=4}
         resources:
           requests:
-            memory: 16Gi
+            memory: ${sandbox_docker_vm_memory:=16Gi}
         devices:
           disks:
           - name: bootdisk

@@ -95,6 +95,15 @@ Legend: blue is a VM, amber is a CronJob, grey is outside the module.
 | `dns_zone` | Zone appended to `sandbox_registry_host` | both `virtual-machine.yaml` |
 | `sandbox_dns_zone_key` | Secret-store key holding the zone for docker-vm's cloud-init | `docker-vm/secrets.yaml` |
 
+Optional, with the production sizing as defaults:
+
+| name | purpose | used by |
+| --- | --- | --- |
+| `sandbox_docker_vm_cores`, `sandbox_docker_vm_memory` | docker-vm vCPUs (default `4`) and memory (default `16Gi`) | `docker-vm/virtual-machine.yaml` |
+| `sandbox_talos_vm_cores`, `sandbox_talos_vm_memory` | talos-vm vCPUs (default `4`) and memory (default `8Gi`) | `talos-vm/virtual-machine.yaml` |
+| `sandbox_docker_vm_storage_size`, `sandbox_talos_vm_storage_size` | data disk sizes (defaults `200Gi`, `128Gi`) | both `pvc.yaml` |
+| `sandbox_vm_volume_mode` | PVC volume mode (default `Block`) | both `pvc.yaml` |
+
 ### 2. Required secrets and configmaps
 
 | name | purpose | keys |

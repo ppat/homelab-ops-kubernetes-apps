@@ -16,5 +16,5 @@ spec:
       # Sized for the object-storage migration drill, which holds its dataset twice (about
       # 31 GB) next to Prometheus and Loki data. A larger value reaches the guest only after
       # a VM reboot, because Talos grows EPHEMERAL at boot. No reset or rebuild is needed.
-      storage: 128Gi
-  volumeMode: Block
+      storage: ${sandbox_talos_vm_storage_size:=128Gi}
+  volumeMode: ${sandbox_vm_volume_mode:=Block}

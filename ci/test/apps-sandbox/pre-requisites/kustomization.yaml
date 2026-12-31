@@ -6,6 +6,7 @@ resources:
 # Nothing in this module issues certificates, so external-secrets alone.
 - ../../fixtures/external-secrets/
 - namespaces.yaml
+- kubevirt.yaml
 - fake-secret-store.yaml
 
 sortOptions:

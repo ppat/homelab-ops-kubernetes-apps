@@ -13,6 +13,13 @@ spec:
     use:
       template: ../chainsaw/steps/bootstrap-crds.yaml
 
+  - name: Label kind node for KubeVirt placement
+    try:
+    - description: Apply homelab-ops.internal/virtualization=enabled to the kind node
+      script:
+        content: ./scripts/label-vm-node.sh
+        timeout: 30s
+
   - name: Bootstrap pre-requisites
     use:
       template: ../chainsaw/steps/bootstrap-prerequisites.yaml
@@ -29,6 +36,25 @@ spec:
       script:
         # yamllint disable-line rule:line-length
         content: ../chainsaw/scripts/flux-reconcile.sh --resource-type=helmrelease --resource-name=external-secrets-release --namespace=external-secrets --timeout=5m
+        timeout: 5m
+    # KubeVirt provides the VirtualMachine CRD and the admission webhook the module needs at apply
+    # time, so it is waited for here rather than later. 5m, the budget infra-virtualization
+    # uses for the same reconcile.
+    - description: Reconcile kustomization/pre-requisites-kubevirt
+      script:
+        # yamllint disable-line rule:line-length
+        content: ../chainsaw/scripts/flux-reconcile.sh --resource-type=kustomization --resource-name=pre-requisites-kubevirt --timeout=5m
+        timeout: 5m
+    - description: Assert kubevirt/kubevirt reaches phase Deployed
+      assert:
+        resource:
+          apiVersion: kubevirt.io/v1
+          kind: KubeVirt
+          metadata:
+            name: kubevirt
+            namespace: kubevirt
+          status:
+            phase: Deployed
         timeout: 5m
 
   - name: Apply apps-sandbox module
@@ -53,9 +79,10 @@ spec:
     - events:
         namespace: flux-system
 
-  # Every assertion below was satisfied within 2s of the module being applied (one green CI
-  # run). None of them waits on a pod, only on external-secrets rendering and on objects Flux
-  # has already applied, so the shared 1m default is about 30x the need.
+  # The ExternalSecret and ConfigMap assertions were each satisfied within 2s of the module
+  # being applied. The VM Ready assertions took 10-14s for docker-vm and under 1s for talos-vm,
+  # which booted in parallel (four runs). Their 5m budget is infra-virtualization's figure for an
+  # emulated cirros boot, kept wide because the VMs also wait on PVC binding.
   - name: Validate docker-vm
     use:
       template: ./validate-docker-vm.yaml

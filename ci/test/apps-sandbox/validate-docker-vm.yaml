@@ -17,6 +17,18 @@ spec:
     script:
       # yamllint disable-line rule:line-length
       content: ./scripts/assert-scripts-unsubstituted.sh sandbox-docker docker-vm-cloud-init-template docker-vm/conf.d/userdata
+  - description: Assert virtualmachine/docker-vm is Ready
+    assert:
+      resource:
+        apiVersion: kubevirt.io/v1
+        kind: VirtualMachine
+        metadata:
+          name: docker-vm
+          namespace: sandbox-docker
+        status:
+          printableStatus: Running
+          ready: true
+      timeout: 5m
   catch:
   - describe:
       apiVersion: external-secrets.io/v1
@@ -24,3 +36,19 @@ spec:
       namespace: sandbox-docker
   - script:
       content: kubectl get configmap -n sandbox-docker -o name
+  - describe:
+      apiVersion: kubevirt.io/v1
+      kind: VirtualMachine
+      name: docker-vm
+      namespace: sandbox-docker
+  - describe:
+      apiVersion: kubevirt.io/v1
+      kind: VirtualMachineInstance
+      name: docker-vm
+      namespace: sandbox-docker
+  - podLogs:
+      selector: kubevirt.io=virt-launcher,vm.kubevirt.io/name=docker-vm
+      namespace: sandbox-docker
+      tail: 200
+  - events:
+      namespace: sandbox-docker
