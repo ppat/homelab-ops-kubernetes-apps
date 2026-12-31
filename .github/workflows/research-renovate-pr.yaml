@@ -244,7 +244,7 @@ jobs:
       id: comment
       if: ${{ steps.research.outputs.comment != '' }}
       continue-on-error: true
-      uses: ppat/homelab-ops-actions/actions/comment-on-pr@b29230f9dbd29c4dd537f3710cb7c81f21f9db24 # v3.6.0
+      uses: ppat/homelab-ops-actions/actions/comment-on-pr@d07063e1990c0cc35884283bb62ee57031c891f5 # v3.7.0
       with:
         message: ${{ steps.research.outputs.comment }}
         message_id: ${{ steps.mode.outputs.mode == 'test' && format('{0}-test', env.MESSAGE_ID) || env.MESSAGE_ID }}
