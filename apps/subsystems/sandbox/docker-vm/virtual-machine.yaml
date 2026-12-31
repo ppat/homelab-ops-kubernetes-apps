@@ -1,0 +1,72 @@
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: docker-vm
+  namespace: sandbox-docker
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: docker-vm
+    spec:
+      evictionStrategy: None
+      # Do not add a nodeAffinity, required or preferred. The descheduler's
+      # RemovePodsViolatingNodeAffinity treats a preferred affinity as required and evicts
+      # the VM every cycle, and with evictionStrategy None each eviction is a full restart.
+      nodeSelector:
+        homelab-ops.internal/virtualization: "enabled"
+      tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+      domain:
+        cpu:
+          # A starting point, not sized from a measured workload. CPU is burst-only by
+          # design, so no CPU request or limit is set.
+          cores: 4
+        resources:
+          requests:
+            memory: 16Gi
+        devices:
+          disks:
+          - name: bootdisk
+            bootOrder: 1
+            disk:
+              bus: virtio
+          - name: dockerdisk
+            # The guest mounts this disk as /dev/disk/by-id/virtio-dockerdata (fs_setup in
+            # conf.d/userdata), so the serial must not change.
+            serial: dockerdata
+            disk:
+              bus: virtio
+          - name: cloudinitdisk
+            disk:
+              bus: virtio
+          interfaces:
+          - name: default
+            masquerade: {}
+      networks:
+      - name: default
+        pod: {}
+      volumes:
+      - name: bootdisk
+        containerDisk:
+          # Self-built by image-builder in homelab-ops-kubernetes-experiments, because the
+          # stock image below has too small a root filesystem. The tag is mutable. Each
+          # image-builder run re-pushes 26.04 and Harbor collects the old manifest, and
+          # containerd resolves name:tag@digest by digest alone, so a stale digest fails to
+          # pull. Re-pin after every image build with
+          # `crane digest <registry>/kubevirt/docker-vm-ubuntu:26.04`. Renovate cannot track
+          # this image.
+          image: "${sandbox_registry_host}.${dns_zone}/kubevirt/docker-vm-ubuntu:26.04@sha256:4a8ba24db8d32d9deaac3fd882441729b23cea632c2b9ca040b8b9a4079475e9"
+      - name: dockerdisk
+        persistentVolumeClaim:
+          claimName: docker-vm-storage
+      - name: cloudinitdisk
+        cloudInitNoCloud:
+          # A Secret, not inline userData. The userdata carries the SSH host private key, and
+          # inline it would be readable by anything allowed to get VirtualMachines.
+          secretRef:
+            name: docker-vm-cloud-init

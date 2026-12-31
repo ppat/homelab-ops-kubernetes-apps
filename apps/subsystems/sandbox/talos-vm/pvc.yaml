@@ -1,0 +1,20 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: talos-vm-storage
+  namespace: sandbox-talos
+  labels:
+    app.kubernetes.io/name: talos-vm
+spec:
+  accessModes:
+  - ReadWriteOnce
+  # No Longhorn backups. The sandbox is disposable and ../vm-rebuild/ recreates this PVC.
+  storageClassName: ${sandbox_storage_class}
+  resources:
+    requests:
+      # Sized for the object-storage migration drill, which holds its dataset twice (about
+      # 31 GB) next to Prometheus and Loki data. A larger value reaches the guest only after
+      # a VM reboot, because Talos grows EPHEMERAL at boot. No reset or rebuild is needed.
+      storage: 128Gi
+  volumeMode: Block

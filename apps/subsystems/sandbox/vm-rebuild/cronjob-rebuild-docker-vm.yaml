@@ -1,0 +1,103 @@
+---
+# Weekly destroy-and-rebuild of docker-vm. scripts/rebuild-docker-vm.sh deletes the
+# VirtualMachine and its PVC, waits for Flux to recreate them, then waits for the
+# guest's provisioning verdict on its serial console.
+# It runs in sandbox-lifecycle with a host-cluster token because sandbox-docker's
+# NetworkPolicy blocks the host API on purpose. vm-rebuilder's RBAC is in the clusters
+# repo (clusters/homelab/services/sandbox-lifecycle/).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: rebuild-docker-vm
+  namespace: sandbox-lifecycle
+  labels:
+    app.kubernetes.io/name: rebuild-docker-vm
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  schedule: "0 0 * * 0"
+  # Sunday 00:00 UTC, an hour before rebuild-talos-vm, so the two rebuilds do not
+  # contend for Longhorn and node resources. Nothing enforces the stagger. A late start
+  # or a long run can still overlap them. provision-agent-admin runs every 15 minutes,
+  # so one of its runs lands inside every destroy window, and its failure there is
+  # expected.
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  suspend: false
+  # A missed run starts at most two hours late, while the VM is less likely to be in use.
+  startingDeadlineSeconds: 7200
+  successfulJobsHistoryLimit: 3
+  # Kept longer than successes, because a failed cycle is the signal this exists to surface.
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: rebuild-docker-vm
+    spec:
+      # 0, because the script starts with a destroy. A retry after a late failure would
+      # destroy a VM that had just rebuilt correctly.
+      backoffLimit: 0
+      # Derived from scripts/rebuild-docker-vm.sh. Every step deadline there is measured
+      # from the same DESTROY_AT, so the largest (step 3, 3600s) bounds the script, plus
+      # about 5 minutes for the deletes and polling. Re-derive this when a step deadline
+      # changes, or the Job is killed before that step can fail with its own message. It
+      # must also stay far below the weekly period, because under concurrencyPolicy
+      # Forbid a hung Job suppresses every following run.
+      activeDeadlineSeconds: 3900
+      # No ttlSecondsAfterFinished. A failed Job must stay visible until someone looks,
+      # and the history limits above already bound how many accumulate.
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: rebuild-docker-vm
+        spec:
+          restartPolicy: Never
+          # This pod acts on the host cluster's API, unlike every other sandbox Job. The
+          # ServiceAccount disables automount, so the token is enabled per pod.
+          serviceAccountName: vm-rebuilder
+          automountServiceAccountToken: true
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: rebuild
+            # alpine/k8s, because registry.k8s.io/kubectl ships no shell.
+            image: docker.io/alpine/k8s:1.37.2@sha256:7a82aeefea3d554a43a8676b137f2b88bae6c1fe11c13862b191b3a086cc28c0
+            imagePullPolicy: IfNotPresent
+            command:
+            - /bin/sh
+            # mountPath below plus the script's file name in ../kustomization.yaml.
+            - /etc/scripts/rebuild-docker-vm.sh
+            env:
+            - name: HOME
+              value: /workspace
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 256Mi
+            volumeMounts:
+            - name: scripts
+              mountPath: /etc/scripts
+              readOnly: true
+            - name: workspace
+              mountPath: /workspace
+          volumes:
+          - name: scripts
+            configMap:
+              name: rebuild-docker-vm-scripts
+              defaultMode: 0o555
+          # The script writes /workspace/console.txt, and kubectl caches under $HOME here.
+          - name: workspace
+            emptyDir:
+              sizeLimit: 64Mi

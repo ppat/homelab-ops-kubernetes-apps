@@ -1,0 +1,26 @@
+---
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: StepTemplate
+metadata:
+  name: validate-docker-vm
+spec:
+  try:
+  - description: Assert externalsecret/docker-vm-cloud-init in sandbox-docker
+    assert:
+      bindings:
+      - name: name
+        value: docker-vm-cloud-init
+      - name: namespace
+        value: sandbox-docker
+      file: ../chainsaw/assertions/externalsecret-ready.yaml
+  - description: Cloud-init template ConfigMaps match git byte for byte
+    script:
+      # yamllint disable-line rule:line-length
+      content: ./scripts/assert-scripts-unsubstituted.sh sandbox-docker docker-vm-cloud-init-template docker-vm/conf.d/userdata
+  catch:
+  - describe:
+      apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      namespace: sandbox-docker
+  - script:
+      content: kubectl get configmap -n sandbox-docker -o name

@@ -1,0 +1,12 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+# Nothing in this module issues certificates, so external-secrets alone.
+- ../../fixtures/external-secrets/
+- namespaces.yaml
+- fake-secret-store.yaml
+
+sortOptions:
+  order: fifo

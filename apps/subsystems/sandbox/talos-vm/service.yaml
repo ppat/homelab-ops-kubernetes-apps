@@ -1,0 +1,21 @@
+---
+# This DNS name must be in the machine config's certSANs, and it is the ENDPOINT the
+# talos-vm-lifecycle CronJobs use and the server URL in the published agent kubeconfig.
+# A missing SAN fails as an x509 error, not a connection error.
+apiVersion: v1
+kind: Service
+metadata:
+  name: talos-vm
+  namespace: sandbox-talos
+spec:
+  selector:
+    app.kubernetes.io/name: talos-vm
+  ports:
+  - name: kubernetes
+    port: 6443
+    targetPort: 6443
+    protocol: TCP
+  - name: talos
+    port: 50000
+    targetPort: 50000
+    protocol: TCP

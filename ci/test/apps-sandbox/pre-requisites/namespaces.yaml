@@ -1,0 +1,17 @@
+---
+# The module does not declare its namespaces: the consuming cluster creates them together with
+# their NetworkPolicies, before the VMs start.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sandbox-docker
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sandbox-talos
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sandbox-lifecycle

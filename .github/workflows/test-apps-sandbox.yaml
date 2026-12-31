@@ -1,0 +1,37 @@
+---
+# yamllint disable rule:line-length
+name: test-apps-sandbox
+
+on:
+  pull_request:
+    paths:
+    - '.github/workflows/test-apps-sandbox.yaml'
+    - '.github/kind-cluster-single-node.yaml'
+    - 'ci/test/apps-sandbox/**'
+    - 'ci/test/chainsaw/**'
+    - 'ci/test/fixtures/external-secrets/**'
+    - '!ci/test/fixtures/**.md'
+    - 'apps/subsystems/sandbox/**'
+    - '!apps/subsystems/sandbox/**.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test-apps-sandbox:
+    uses: ppat/github-workflows/.github/workflows/chainsaw-test.yaml@bf68c6f93f300edad60da04f10e8f867ac47a4d0 # v12.0.0
+    with:
+      # github.head_ref is only set on pull_request events; on workflow_dispatch/push
+      # it's empty, so this falls back to github.ref_name rather than github.ref --
+      # github.ref is a full "refs/heads/<branch>" ref, and chainsaw-test.yaml passes
+      # this straight through as Flux's GitRepository spec.ref.branch, which needs a
+      # bare branch name. ref_name is already bare for every event type.
+      git_ref: ${{ github.head_ref || github.ref_name }}
+      test_path: ./ci/test/apps-sandbox
+      chainsaw_config: ./ci/test/chainsaw/.chainsaw.yaml
+      kind_config: .github/kind-cluster-single-node.yaml

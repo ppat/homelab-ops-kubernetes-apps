@@ -1,0 +1,43 @@
+---
+# yamllint disable rule:line-length
+# Not named test-*: that prefix is reserved for the chainsaw suites, which the scheduled
+# baseline harvester and the clusters repo's ci-diagnostics discover by name.
+name: unit-test-apps-sandbox
+
+on:
+  pull_request:
+    paths:
+    - '.github/workflows/unit-test-apps-sandbox.yaml'
+    - 'ci/test/apps-sandbox/bootstrap-idempotency-test.sh'
+    # The script under test, and the CronJob and kustomization that deliver it. The test
+    # checks that all three still agree on the script path and the talosctl mount.
+    - 'apps/subsystems/sandbox/talos-vm-lifecycle/scripts/bootstrap.sh'
+    - 'apps/subsystems/sandbox/talos-vm-lifecycle/cronjob-bootstrap-talos-vm.yaml'
+    - 'apps/subsystems/sandbox/talos-vm-lifecycle/kustomization.yaml'
+  # Weekly as well: the script rarely changes, but the runner image under it does (its
+  # `timeout` implementation has already changed what the test sees once).
+  schedule:
+  - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap-idempotency:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 1
+        persist-credentials: false
+
+    - name: Run talos-vm bootstrap idempotency tests
+      shell: bash
+      run: ci/test/apps-sandbox/bootstrap-idempotency-test.sh

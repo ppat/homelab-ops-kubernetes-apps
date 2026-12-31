@@ -1,0 +1,77 @@
+---
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: apps-sandbox
+spec:
+  steps:
+  - name: Bootstrap FluxCD
+    use:
+      template: ../chainsaw/steps/bootstrap-flux.yaml
+
+  - name: Bootstrap CRDs
+    use:
+      template: ../chainsaw/steps/bootstrap-crds.yaml
+
+  - name: Bootstrap pre-requisites
+    use:
+      template: ../chainsaw/steps/bootstrap-prerequisites.yaml
+      with:
+        bindings:
+        - name: prerequisites_path
+          value: ./ci/test/apps-sandbox/pre-requisites
+
+  - name: Reconcile pre-requisites
+    try:
+    # 5m is the budget every suite running this identical reconcile uses. The measurements
+    # behind it are in ../apps-misc/chainsaw-test.yaml.
+    - description: Reconcile helmrelease/external-secrets-release
+      script:
+        # yamllint disable-line rule:line-length
+        content: ../chainsaw/scripts/flux-reconcile.sh --resource-type=helmrelease --resource-name=external-secrets-release --namespace=external-secrets --timeout=5m
+        timeout: 5m
+
+  - name: Apply apps-sandbox module
+    try:
+    - description: Apply apps-sandbox
+      apply:
+        file: ./apps-sandbox.yaml
+    - description: Assert kustomization/apps-sandbox
+      assert:
+        bindings:
+        - name: name
+          value: apps-sandbox
+        - name: namespace
+          value: flux-system
+        file: ../chainsaw/assertions/kustomization-ready.yaml
+    catch:
+    - describe:
+        apiVersion: kustomize.toolkit.fluxcd.io/v1
+        kind: Kustomization
+        name: apps-sandbox
+        namespace: flux-system
+    - events:
+        namespace: flux-system
+
+  # Every assertion below was satisfied within 2s of the module being applied (one green CI
+  # run). None of them waits on a pod, only on external-secrets rendering and on objects Flux
+  # has already applied, so the shared 1m default is about 30x the need.
+  - name: Validate docker-vm
+    use:
+      template: ./validate-docker-vm.yaml
+
+  - name: Validate talos-vm
+    use:
+      template: ./validate-talos-vm.yaml
+
+  - name: Validate talos-vm-lifecycle
+    use:
+      template: ./validate-talos-vm-lifecycle.yaml
+
+  - name: Validate vm-rebuild
+    use:
+      template: ./validate-vm-rebuild.yaml
+
+  - name: Report readiness ordering
+    use:
+      template: ../chainsaw/steps/report-readiness.yaml

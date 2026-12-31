@@ -1,0 +1,65 @@
+---
+# The name is load-bearing. sandbox-talos's netpol-falsifiability-probe checks
+# docker-vm.sandbox-docker.svc.cluster.local:22 as its cross-sandbox denial test, and
+# skips instead of asserting when no Service by this name exists.
+apiVersion: v1
+kind: Service
+metadata:
+  name: docker-vm
+  namespace: sandbox-docker
+spec:
+  selector:
+    app.kubernetes.io/name: docker-vm
+  ports:
+  - name: ssh
+    port: 22
+    targetPort: 22
+    protocol: TCP
+  # Each kind cluster on this shared dockerd needs its own networking.apiServerPort, which
+  # kind binds in the Docker host's network namespace. The range matches what
+  # sandbox-docker's NetworkPolicy admits from the coder namespace. Nothing here tracks
+  # which consumer holds which port.
+  - name: kind-6550
+    port: 6550
+    targetPort: 6550
+    protocol: TCP
+  - name: kind-6551
+    port: 6551
+    targetPort: 6551
+    protocol: TCP
+  - name: kind-6552
+    port: 6552
+    targetPort: 6552
+    protocol: TCP
+  - name: kind-6553
+    port: 6553
+    targetPort: 6553
+    protocol: TCP
+  - name: kind-6554
+    port: 6554
+    targetPort: 6554
+    protocol: TCP
+  - name: kind-6555
+    port: 6555
+    targetPort: 6555
+    protocol: TCP
+  - name: kind-6556
+    port: 6556
+    targetPort: 6556
+    protocol: TCP
+  - name: kind-6557
+    port: 6557
+    targetPort: 6557
+    protocol: TCP
+  - name: kind-6558
+    port: 6558
+    targetPort: 6558
+    protocol: TCP
+  - name: kind-6559
+    port: 6559
+    targetPort: 6559
+    protocol: TCP
+  - name: kind-6560
+    port: 6560
+    targetPort: 6560
+    protocol: TCP
