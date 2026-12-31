@@ -24,6 +24,12 @@ spec:
         operator: Exists
         effect: NoSchedule
       domain:
+        # Pinned so the guest keeps one SMBIOS identity. KubeVirt's VM webhook fills an empty
+        # UUID or serial with random values on every create and update, and Flux's apply of a
+        # manifest without them is such an update.
+        firmware:
+          uuid: a4e9d9dd-4df4-4592-8beb-4232ed9e235d
+          serial: e1a3f6e1-681f-4517-8197-6b7e6d56077c
         cpu:
           # cores and memory are starting points, not measured requirements.
           cores: 4
