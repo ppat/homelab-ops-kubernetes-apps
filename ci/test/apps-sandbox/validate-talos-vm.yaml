@@ -13,8 +13,36 @@ spec:
       - name: namespace
         value: sandbox-talos
       file: ../chainsaw/assertions/externalsecret-ready.yaml
+  - description: Assert virtualmachine/talos-vm is Ready
+    assert:
+      resource:
+        apiVersion: kubevirt.io/v1
+        kind: VirtualMachine
+        metadata:
+          name: talos-vm
+          namespace: sandbox-talos
+        status:
+          printableStatus: Running
+          ready: true
+      timeout: 5m
   catch:
   - describe:
       apiVersion: external-secrets.io/v1
       kind: ExternalSecret
+      namespace: sandbox-talos
+  - describe:
+      apiVersion: kubevirt.io/v1
+      kind: VirtualMachine
+      name: talos-vm
+      namespace: sandbox-talos
+  - describe:
+      apiVersion: kubevirt.io/v1
+      kind: VirtualMachineInstance
+      name: talos-vm
+      namespace: sandbox-talos
+  - podLogs:
+      selector: kubevirt.io=virt-launcher,vm.kubevirt.io/name=talos-vm
+      namespace: sandbox-talos
+      tail: 200
+  - events:
       namespace: sandbox-talos

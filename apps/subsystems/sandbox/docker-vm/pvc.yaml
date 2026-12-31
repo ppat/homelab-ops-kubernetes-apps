@@ -15,7 +15,7 @@ spec:
   storageClassName: ${sandbox_storage_class}
   resources:
     requests:
-      storage: 200Gi
+      storage: ${sandbox_docker_vm_storage_size:=200Gi}
   # Block, not Filesystem. The guest formats and mounts this device itself (fs_setup in
   # conf.d/userdata).
-  volumeMode: Block
+  volumeMode: ${sandbox_vm_volume_mode:=Block}

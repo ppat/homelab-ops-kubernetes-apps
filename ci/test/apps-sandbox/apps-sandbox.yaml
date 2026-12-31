@@ -15,23 +15,30 @@ spec:
       dns_zone: example.com
       sandbox_registry_host: harbor
       sandbox_storage_class: standard
+      # Sized for a kind runner, and Filesystem because kind's local-path provisioner cannot make
+      # Block volumes.
+      sandbox_docker_vm_cores: "1"
+      sandbox_docker_vm_memory: 256Mi
+      sandbox_docker_vm_storage_size: 1Gi
+      sandbox_talos_vm_cores: "1"
+      sandbox_talos_vm_memory: 256Mi
+      sandbox_talos_vm_storage_size: 1Gi
+      sandbox_vm_volume_mode: Filesystem
   sourceRef:
     kind: GitRepository
     name: test-source
     namespace: flux-system
   timeout: 2m0s
   wait: false
+  # The real containerDisks live in a private Harbor, so both VMs boot the public cirros image.
+  # The image is the one value not taken from a variable, because its production form embeds
+  # ${dns_zone} and a variable default cannot.
   patches:
-  # The VirtualMachine CRD only exists once virt-operator runs, which this suite does not
-  # install. The VMs could not boot in kind anyway, so they are dropped here and their schema
-  # is left to kubeconform.
   # yamllint disable-line rule:indentation
   - patch: |-
-      $patch: delete
-      apiVersion: kubevirt.io/v1
-      kind: VirtualMachine
-      metadata:
-        name: irrelevant
+      - op: replace
+        path: /spec/template/spec/volumes/0/containerDisk/image
+        value: quay.io/kubevirt/cirros-container-disk-demo:latest@sha256:0e5ac38b20abcc7752293425b239a147868facd62cd5030dede6da6f2fc526a1
     target:
       group: kubevirt.io
       kind: VirtualMachine

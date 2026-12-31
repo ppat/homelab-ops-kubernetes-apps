@@ -1,0 +1,24 @@
+---
+# KubeVirt itself, so the module's VirtualMachines are admitted and booted as production would.
+# Only this suite needs it as a prerequisite, so it lives here rather than in ../../fixtures/.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: pre-requisites-kubevirt
+  namespace: flux-system
+spec:
+  interval: 15m0s
+  path: ./infrastructure/subsystems/virtualization-core/kubevirt
+  postBuild:
+    substitute:
+      kubevirt_use_emulation: "true"
+      kubevirt_monitor_namespace: monitoring
+      kubevirt_monitor_account: kube-prometheus-stack
+  prune: false
+  retryInterval: 1m0s
+  sourceRef:
+    kind: GitRepository
+    name: test-source
+    namespace: flux-system
+  timeout: 5m0s
+  wait: false

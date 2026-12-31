@@ -26,10 +26,10 @@ spec:
       domain:
         cpu:
           # cores and memory are starting points, not measured requirements.
-          cores: 4
+          cores: ${sandbox_talos_vm_cores:=4}
         resources:
           requests:
-            memory: 8Gi
+            memory: ${sandbox_talos_vm_memory:=8Gi}
         # No CPU limit, on purpose, because throttling stalls the guest. Raise the request.
         devices:
           disks:
