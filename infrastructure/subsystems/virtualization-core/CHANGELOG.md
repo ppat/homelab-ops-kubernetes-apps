@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-virtualization-core-v0.1.2...infra-virtualization-core-v0.2.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **infra-virtualization-core:** update kubevirt/kubevirt (v1.9.1 -> v1.10.0) ([#4763](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4763))
+
+### ✨ Features
+
+* **infra-virtualization-core:** update kubevirt/kubevirt (v1.9.1 -&gt; v1.10.0) ([#4763](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4763)) ([ae090c2](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/ae090c26ce1ac8e6a6c082aa6e3f1e8c02a2b98b))
+
 ## [0.1.2](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-virtualization-core-v0.1.1...infra-virtualization-core-v0.1.2) (2026-10-25)
 
 
