@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-observability-extra-v0.7.0...infra-observability-extra-v0.7.1) (2027-01-02)
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **infra-observability-extra:** update prometheus-snmp-exporter (9.22.1 -&gt; 9.22.2) ([#4878](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4878)) ([03d203c](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/03d203c11dc57e6e33e81e060769868544dad66b))
+
 ## [0.7.0](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-observability-extra-v0.6.12...infra-observability-extra-v0.7.0) (2026-12-30)
 
 
