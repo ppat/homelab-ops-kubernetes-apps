@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.8.0](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-bootstrap-crds-v0.7.0...infra-bootstrap-crds-v0.8.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **infra-bootstrap-crds:** update kubevirt/kubevirt (v1.9.1 -> v1.10.0) ([#4762](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4762))
+* **infra-bootstrap-crds:** update traefik/traefik-helm-chart (v42.4.3 -> v43.0.0) ([#4772](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4772))
+* **infra-bootstrap-crds:** update traefik/traefik-helm-chart (v41.7.1 -> v42.1.0) ([#4619](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4619))
+
+### ✨ Features
+
+* **infra-bootstrap-crds:** update cert-manager/cert-manager (v1.21.3 -&gt; v1.22.0) ([#4760](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4760)) ([3a5ae0d](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/3a5ae0dc7e1aa722d36c6da3a768fe7e33e4a97f))
+* **infra-bootstrap-crds:** update cloudnative-pg/cloudnative-pg (v1.30.1 -&gt; v1.31.0) ([#4641](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4641)) ([7c84c6d](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/7c84c6dabd9153a4ad1e3f3d1e5988225ea89402))
+* **infra-bootstrap-crds:** update cloudnative-pg/plugin-barman-cloud (v0.15.1 -&gt; v0.16.0) ([#4628](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4628)) ([dddeab8](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/dddeab8e1d4acc87677740fd39b2c55635e07e29))
+* **infra-bootstrap-crds:** update external-secrets/external-secrets (v2.14.0 -&gt; v2.15.0) ([#4632](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4632)) ([d8650cb](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/d8650cb2e38a92eb897136c06b5983342e67e9f1))
+* **infra-bootstrap-crds:** update kubevirt/kubevirt (v1.9.1 -&gt; v1.10.0) ([#4762](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4762)) ([a567535](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/a5675353277558f800a049000db7970deb52ec23))
+* **infra-bootstrap-crds:** update prometheus-operator/prometheus-operator (v0.94.2 -&gt; v0.96.0) ([#4609](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4609)) ([34b953f](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/34b953f6ff61e24c762d9724d73e8e019d3fcd6a))
+* **infra-bootstrap-crds:** update traefik/traefik-helm-chart (v41.7.1 -&gt; v42.1.0) ([#4619](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4619)) ([aceceb3](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/aceceb315af8a4482052e116cb5e8f17356868f3))
+* **infra-bootstrap-crds:** update traefik/traefik-helm-chart (v42.1.0 -&gt; v42.4.0) ([#4654](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4654)) ([535844c](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/535844c28d881dc33e46f98ca9ea245bffb1ca61))
+* **infra-bootstrap-crds:** update traefik/traefik-helm-chart (v42.4.3 -&gt; v43.0.0) ([#4772](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4772)) ([bb88483](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/bb884833a2261415143f16bbd930e58e65a18197))
+* **infra-bootstrap-crds:** update traefik/traefik-helm-chart (v43.0.0 -&gt; v43.3.1) ([#4783](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4783)) ([6c931cd](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/6c931cd1d40a522d954382f5268b9ff00961a134))
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **infra-bootstrap-crds:** update longhorn/longhorn (v1.13.0 -&gt; v1.13.1) ([#4768](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4768)) ([508616c](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/508616cde460c19224a9c3b6f18c62726061337a))
+* **infra-bootstrap-crds:** update traefik/traefik-helm-chart (v42.4.0 -&gt; v42.4.1) ([#4665](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4665)) ([d959c96](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/d959c961d469ae483425a203cd6916102cf07d5a))
+* **infra-bootstrap-crds:** update traefik/traefik-helm-chart (v42.4.1 -&gt; v42.4.3) ([#4671](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4671)) ([ef51160](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/ef511605fe6b08182a0b48598f55bb113b800e16))
+
 ## [0.7.0](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-bootstrap-crds-v0.6.2...infra-bootstrap-crds-v0.7.0) (2026-11-09)
 
 
