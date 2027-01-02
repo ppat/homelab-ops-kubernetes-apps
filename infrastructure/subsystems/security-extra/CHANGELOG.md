@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-security-extra-v0.4.1...infra-security-extra-v0.4.2) (2027-01-02)
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **infra-security-extra:** update authentik (2026.11.0 -&gt; 2026.11.1) ([#4864](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4864)) ([a39def2](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/a39def2222b4e51ffe084735572543a3d0775d1e))
+
 ## [0.4.1](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/infra-security-extra-v0.4.0...infra-security-extra-v0.4.1) (2026-12-30)
 
 
