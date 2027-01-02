@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.1](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-downloaders-v0.7.0...apps-downloaders-v0.7.1) (2027-01-02)
+
+
+### 🚀 Enhancements + Bug Fixes
+
+* **apps-downloaders:** update digest ghcr.io/linuxserver/bazarr (492fc71 -&gt; 8407a42) ([#4876](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4876)) ([74cacca](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/74cacca3759a052eb4571cb9a62c2fba7fac7cd1))
+* **apps-downloaders:** update digest ghcr.io/linuxserver/sabnzbd (4d4ed16 -&gt; dfadf85) ([#4867](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4867)) ([ffb3ca8](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/ffb3ca897c3494ecd66451f2fbd0fe131a902a41))
+* **apps-downloaders:** update digest ghcr.io/linuxserver/sonarr (5c94377 -&gt; ef73b1d) ([#4881](https://github.com/ppat/homelab-ops-kubernetes-apps/issues/4881)) ([d50f582](https://github.com/ppat/homelab-ops-kubernetes-apps/commit/d50f582bf47ee5fd5274e2c9d695c75a68079349))
+
 ## [0.7.0](https://github.com/ppat/homelab-ops-kubernetes-apps/compare/apps-downloaders-v0.6.4...apps-downloaders-v0.7.0) (2026-12-30)
 
 
